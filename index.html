@@ -333,6 +333,13 @@ body.dark .menu-item {background: var(--dark-bg); box-shadow: 0 5px 20px rgba(0,
 .menu-item-price {font-size: 1.5rem; font-weight: 800; color: var(--red);}
 .menu-item-desc {color: var(--gray); font-size: 0.95rem; margin-bottom: 1rem;}
 body.dark .menu-item-desc {color: #aaa;}
+.menu-item-desc.has-al {margin-bottom: 0.45rem;}
+.menu-item-al {font-size: 0.82rem; color: var(--gray); margin-bottom: 1rem; line-height: 1.4;}
+.menu-item-al b {color: var(--red);}
+body.dark .menu-item-al {color: #aaa;}
+.menu-al-note {text-align: center; margin-top: 1.6rem; font-size: 0.95rem; color: var(--gray);}
+.menu-al-note a {color: var(--red); font-weight: 700;}
+.menu-print-row .menu-al-btn {text-decoration: none; margin-left: .5rem;}
 .menu-item-sizes {display: flex; gap: 0.5rem;}
 .size-badge {padding: 0.3rem 0.8rem; background: var(--green); color: white; border-radius: 20px; font-size: 0.85rem; font-weight: 600;}
 .gallery {background: var(--light);}
@@ -606,7 +613,7 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
   <div class="container">
     <h2 class="section-title fade-in">Nasze <span>Menu</span></h2>
     <p class="section-subtitle fade-in">Wszystkie pizze 30cm. Wybierz swoją ulubioną!</p>
-    <div class="menu-print-row fade-in"><button type="button" class="menu-print-btn" id="menu-print-btn">🖨️ Menu do druku / PDF</button></div>
+    <div class="menu-print-row fade-in"><button type="button" class="menu-print-btn" id="menu-print-btn">🖨️ Menu do druku / PDF</button> <a class="menu-print-btn menu-al-btn" href="/alergeny.html">🧾 Karta alergenów</a></div>
     <div class="quiz fade-in" id="quiz">
       <button type="button" class="quiz-open" id="quizOpen">🍕 Nie wiesz, co wybrać? Dobierz mi pizzę</button>
       <div class="quiz-card" id="quizCard" hidden></div>
@@ -627,7 +634,8 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">MARGHERITA</h3>
             <span class="menu-item-price">28 zł</span>
           </div>
-          <p class="menu-item-desc">Sos pomidorowy San Marzano, mozzarella fior di latte, bazylia</p>
+          <p class="menu-item-desc has-al">Sos pomidorowy San Marzano, mozzarella fior di latte, bazylia</p>
+          <p class="menu-item-al"><b>Alergeny:</b> Gluten (1), Laktoza (7)</p>
           <div class="menu-item-sizes"><span class="size-badge">30cm</span><span class="size-badge">24h</span></div>
         </div>
       </div>
@@ -637,7 +645,8 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">PEPPERONI</h3>
             <span class="menu-item-price">34 zł</span>
           </div>
-          <p class="menu-item-desc">Sos pomidorowy San Marzano, mozzarella fior di latte, pepperoni, oregano</p>
+          <p class="menu-item-desc has-al">Sos pomidorowy San Marzano, mozzarella fior di latte, pepperoni, oregano</p>
+          <p class="menu-item-al"><b>Alergeny:</b> Gluten (1), Laktoza (7) · może zawierać: Soja (6), Gorczyca (10)</p>
           <div class="menu-item-sizes"><span class="size-badge">30cm</span><span class="size-badge">24h</span></div>
         </div>
       </div>
@@ -647,7 +656,8 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">PROSCIUTTO</h3>
             <span class="menu-item-price">38 zł</span>
           </div>
-          <p class="menu-item-desc">Sos pomidorowy San Marzano, mozzarella fior di latte, szynka prosciutto crudo, rukola, grana padano</p>
+          <p class="menu-item-desc has-al">Sos pomidorowy San Marzano, mozzarella fior di latte, szynka prosciutto crudo, rukola, grana padano</p>
+          <p class="menu-item-al"><b>Alergeny:</b> Gluten (1), Laktoza (7), Jaja (3)</p>
           <div class="menu-item-sizes"><span class="size-badge">30cm</span><span class="size-badge">24h</span></div>
         </div>
       </div>
@@ -657,7 +667,8 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">VEGETARIANA</h3>
             <span class="menu-item-price">32 zł</span>
           </div>
-          <p class="menu-item-desc">Sos pomidorowy San Marzano, mozzarella fior di latte, cebula, pieczarki, karczochy</p>
+          <p class="menu-item-desc has-al">Sos pomidorowy San Marzano, mozzarella fior di latte, cebula, pieczarki, karczochy</p>
+          <p class="menu-item-al"><b>Alergeny:</b> Gluten (1), Laktoza (7)</p>
           <div class="menu-item-sizes"><span class="size-badge">30cm</span><span class="size-badge">24h</span></div>
         </div>
       </div>
@@ -667,7 +678,8 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">DIAVOLA</h3>
             <span class="menu-item-price">35 zł</span>
           </div>
-          <p class="menu-item-desc">Sos pomidorowy San Marzano, mozzarella fior di latte, salami piccante, papryczka jalapeño</p>
+          <p class="menu-item-desc has-al">Sos pomidorowy San Marzano, mozzarella fior di latte, salami piccante, papryczka jalapeño</p>
+          <p class="menu-item-al"><b>Alergeny:</b> Gluten (1), Laktoza (7) · może zawierać: Soja (6), Gorczyca (10)</p>
           <div class="menu-item-sizes"><span class="size-badge">30cm</span><span class="size-badge">24h</span></div>
         </div>
       </div>
@@ -677,7 +689,8 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">CARBONARA</h3>
             <span class="menu-item-price">36 zł</span>
           </div>
-          <p class="menu-item-desc">Biała baza, mozzarella fior di latte, por, boczek</p>
+          <p class="menu-item-desc has-al">Biała baza, mozzarella fior di latte, por, boczek</p>
+          <p class="menu-item-al"><b>Alergeny:</b> Gluten (1), Laktoza (7) · może zawierać: Soja (6), Gorczyca (10)</p>
           <div class="menu-item-sizes"><span class="size-badge">30cm</span><span class="size-badge">24h</span></div>
         </div>
       </div>
@@ -687,7 +700,8 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">QUATTRO FORMAGGI</h3>
             <span class="menu-item-price">34 zł</span>
           </div>
-          <p class="menu-item-desc">Biała baza, mozzarella fior di latte, gorgonzola, grana padano, provola</p>
+          <p class="menu-item-desc has-al">Biała baza, mozzarella fior di latte, gorgonzola, grana padano, provola</p>
+          <p class="menu-item-al"><b>Alergeny:</b> Gluten (1), Laktoza (7), Jaja (3)</p>
           <div class="menu-item-sizes"><span class="size-badge">30cm</span><span class="size-badge">24h</span></div>
         </div>
       </div>
@@ -697,7 +711,8 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">COTTO</h3>
             <span class="menu-item-price">36 zł</span>
           </div>
-          <p class="menu-item-desc">Sos pomidorowy San Marzano, mozzarella fior di latte, szynka cotto, pieczarki, oregano</p>
+          <p class="menu-item-desc has-al">Sos pomidorowy San Marzano, mozzarella fior di latte, szynka cotto, pieczarki, oregano</p>
+          <p class="menu-item-al"><b>Alergeny:</b> Gluten (1), Laktoza (7)</p>
           <div class="menu-item-sizes"><span class="size-badge">30cm</span><span class="size-badge">24h</span></div>
         </div>
       </div>
@@ -707,7 +722,8 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">NDUJA</h3>
             <span class="menu-item-price">40 zł</span>
           </div>
-          <p class="menu-item-desc">Sos pomidorowy San Marzano, grana padano, czerwona cebula, mozzarella fior di latte, nduja, mascarpone</p>
+          <p class="menu-item-desc has-al">Sos pomidorowy San Marzano, grana padano, czerwona cebula, mozzarella fior di latte, nduja, mascarpone</p>
+          <p class="menu-item-al"><b>Alergeny:</b> Gluten (1), Laktoza (7), Jaja (3)</p>
           <div class="menu-item-sizes"><span class="size-badge">30cm</span><span class="size-badge">24h</span></div>
         </div>
       </div>
@@ -717,7 +733,8 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">SOS CZOSNKOWY</h3>
             <span class="menu-item-price">5 zł</span>
           </div>
-          <p class="menu-item-desc">Aromatyczny sos czosnkowy do pizzy</p>
+          <p class="menu-item-desc has-al">Aromatyczny sos czosnkowy do pizzy</p>
+          <p class="menu-item-al"><b>Alergeny:</b> Laktoza (7), Jaja (3)</p>
         </div>
       </div>
       <div class="menu-item" data-category="sosy">
@@ -726,7 +743,8 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">SOS POMIDOROWY</h3>
             <span class="menu-item-price">5 zł</span>
           </div>
-          <p class="menu-item-desc">Klasyczny sos pomidorowy ziołowy</p>
+          <p class="menu-item-desc has-al">Klasyczny sos pomidorowy ziołowy</p>
+          <p class="menu-item-al"><b>Alergeny:</b> brak</p>
         </div>
       </div>
       <div class="menu-item" data-category="makarony">
@@ -735,7 +753,8 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">SPAGHETTI BOLOGNESE</h3>
             <span class="menu-item-price">25 zł</span>
           </div>
-          <p class="menu-item-desc">Makaron spaghetti w domowym sosie bolognese</p>
+          <p class="menu-item-desc has-al">Makaron spaghetti w domowym sosie bolognese</p>
+          <p class="menu-item-al"><b>Alergeny:</b> Gluten (1) · sos bolognese: zapytaj obsługę</p>
         </div>
       </div>
       <div class="menu-item" data-category="dodatki">
@@ -744,10 +763,12 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
             <h3 class="menu-item-title">FRYTKI</h3>
             <span class="menu-item-price">10 zł</span>
           </div>
-          <p class="menu-item-desc">Chrupiące frytki</p>
+          <p class="menu-item-desc has-al">Chrupiące frytki</p>
+          <p class="menu-item-al"><b>Alergeny:</b> brak w składzie · zapytaj o kontakt krzyżowy</p>
         </div>
       </div>
     </div>
+    <p class="menu-al-note">Masz alergię? Zobacz pełną <a href="/alergeny.html">Kartę alergenów</a> ze składem wszystkich pozycji i produktów od dostawców. W razie wątpliwości zadzwoń: <a href="tel:668862396">668 862 396</a>.</p>
   </div>
 </section>
  
@@ -872,6 +893,7 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
       <div class="footer-section">
         <h4>Dla klientów</h4>
         <a href="#konto">Moje konto i karta</a>
+        <a href="/alergeny.html">Karta alergenów</a>
         <a href="#gry" class="nav-games">🎮 Gry</a>
       </div>
       <div class="footer-section">
