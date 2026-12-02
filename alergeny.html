@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karta alergenów – Włoska Robota</title>
+<meta name="description" content="Karta alergenów pizzerii Włoska Robota: skład i alergeny każdej pizzy, sosów i dodatków oraz lista alergenów w produktach od dostawców. Zgodnie z rozporządzeniem UE 1169/2011.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://wloskarobota.eu/alergeny.html">
+<meta name="theme-color" content="#CD212A">
+<style>
+:root{--bg:#f7f7f4;--card:#fff;--text:#1a1a1a;--muted:#666;--green:#009246;--red:#CD212A;--line:#e6e6e0;--chip:#fde8ea;--chipt:#8f1119;--may:#fff3cd;--mayt:#6b5200;--ok:#e3f4ea}
+@media (prefers-color-scheme:dark){:root{--bg:#121216;--card:#1e1e24;--text:#f3f3f5;--muted:#a2a2b0;--line:#33333c;--chip:#4a1a1f;--chipt:#ffc9cd;--may:#4a3f10;--mayt:#ffe28a;--ok:#16382a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.bar{height:6px;background:linear-gradient(90deg,var(--green) 0 33.3%,#fff 33.3% 66.6%,var(--red) 66.6%)}
+main{max-width:920px;margin:0 auto;padding:22px 16px 60px}
+.back{display:inline-block;margin-bottom:12px;text-decoration:none;font-weight:600;color:var(--green)}
+h1{margin:0 0 4px;font-size:28px;line-height:1.2}
+h2{margin:34px 0 6px;font-size:21px;display:flex;gap:10px;align-items:center}
+h2 .sec{font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--red);color:#fff;padding:3px 9px;border-radius:6px}
+h3{margin:0 0 4px;font-size:17px}
+p{margin:6px 0}.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border-radius:16px;padding:18px 16px;border:1px solid var(--line)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.btn{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--red);background:transparent;color:var(--red);padding:8px 16px;border-radius:99px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--red);color:#fff}
+.btn.call{border-color:var(--green);color:var(--green)}.btn.call:hover{background:var(--green);color:#fff}
+.flt{margin-top:16px}
+.flt summary{cursor:pointer;font-weight:700;font-size:17px}
+.flt .boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 14px;margin:12px 0 4px}
+.flt label{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
+.flt input{width:18px;height:18px;accent-color:var(--red)}
+.flt .legendline{font-size:13px;color:var(--muted);margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px;margin-top:12px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;position:relative}
+.comp{color:var(--muted);font-size:14.5px;margin:0 0 8px}
+.als{margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.al{display:inline-flex;gap:5px;align-items:center;background:var(--chip);color:var(--chipt);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
+.al i{font-style:normal;background:var(--red);color:#fff;border-radius:99px;min-width:20px;text-align:center;font-size:11px;padding:1px 5px}
+.al.may{background:var(--may);color:var(--mayt)}.al.may i{background:#b8860b}.al.may::before{content:"może: ";font-weight:500}
+.al.none{background:var(--ok);color:var(--green)}.al.unk{background:var(--may);color:var(--mayt)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.flag{margin:8px 0 0;font-weight:700;font-size:13.5px;border-radius:8px;padding:5px 9px}
+.it.bad{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.it.bad .flag{background:var(--red);color:#fff}
+.it.warn{border-color:#b8860b}.it.warn .flag,tr.warn .flag{background:var(--may);color:var(--mayt)}
+.it.bad .comp,.it.bad h3{opacity:.75}
+table{width:100%;border-collapse:collapse;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{background:#2b2b31;color:#fff;text-align:left;font-size:13px;padding:9px 12px;text-transform:uppercase;letter-spacing:.04em}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top;font-size:15px}
+td:last-child{width:46%}td:last-child .al{margin:2px 4px 2px 0}
+.br{color:var(--muted);font-size:13px}
+tr.bad td{background:rgba(205,33,42,.09)}tr.warn td{background:rgba(184,134,11,.10)}
+tr .flag{display:block;margin:6px 0 0;font-weight:700;font-size:13px;border-radius:8px;padding:4px 8px}
+tr.bad .flag{background:var(--red);color:#fff}
+.legend{columns:2;list-style:none;padding:0;margin:10px 0 0;font-size:15px}.legend li{margin:3px 0;break-inside:avoid}.legend b{display:inline-block;min-width:24px;color:var(--red)}
+.warnbox{border-left:5px solid var(--red);background:var(--card);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:15px}
+footer{margin-top:30px;font-size:13px;color:var(--muted)}
+@media (max-width:640px){.legend{columns:1}td:last-child{width:auto}table,thead,tbody,tr,td{display:block}thead{display:none}tr{border-top:1px solid var(--line);padding:10px 12px}td{border:0;padding:2px 0}td:last-child{margin-top:6px}}
+@media print{.bar,.back,.tools,.flt,.btn,footer .noprint,#theme-bar,#theme-deco{display:none!important}body{background:#fff;color:#000}.it,table{break-inside:avoid;box-shadow:none}.al{border:1px solid #999;background:#fff!important;color:#000!important}.al i{background:#000!important;color:#fff!important}h2{break-after:avoid}}
+</style>
+<link rel="stylesheet" href="/motyw.css?v=1">
+<script src="/motyw.js?v=1" defer></script>
+</head><body><div class="bar"></div><main>
+<a class="back" href="/">← Wróć na stronę Włoskiej Roboty</a>
+<h1>Karta alergenów</h1>
+<p class="muted">Pizzeria „Włoska Robota”, Głuponie 103, 64-316 Kuślin · zgodnie z rozporządzeniem Parlamentu Europejskiego i Rady (UE) nr 1169/2011 · aktualizacja: 2.12.2026</p>
+<div class="tools">
+  <button class="btn" type="button" onclick="window.print()">🖨️ Drukuj / zapisz PDF</button>
+  <a class="btn call" href="tel:668862396">📞 Zapytaj: 668 862 396</a>
+</div>
+
+<div class="warnbox"><b>Masz alergię?</b> Ciasto z mąki pszennej i ser z mleka są w prawie każdej pizzy. Produkty mogą mieć kontakt krzyżowy na kuchni (ten sam piec, blat i sztućce). Przy ciężkiej alergii zadzwoń lub zapytaj obsługę <b>przed zamówieniem</b>. Szef kuchni poda informacje o aktualnej partii od dostawcy.</div>
+
+<details class="card flt" id="flt">
+  <summary>🔎 Sprawdź, co możesz zjeść</summary>
+  <p class="muted" style="margin-top:8px">Zaznacz alergeny, których unikasz. Pozycje z takim składnikiem podświetlą się na czerwono, a te, które mogą go zawierać, na żółto.</p>
+  <div class="boxes"><label><input type="checkbox" value="1"> Gluten</label><label><input type="checkbox" value="2"> Skorupiaki</label><label><input type="checkbox" value="3"> Jaja</label><label><input type="checkbox" value="4"> Ryby</label><label><input type="checkbox" value="5"> Orzeszki ziemne</label><label><input type="checkbox" value="6"> Soja</label><label><input type="checkbox" value="7"> Laktoza</label><label><input type="checkbox" value="8"> Orzechy</label><label><input type="checkbox" value="9"> Seler</label><label><input type="checkbox" value="10"> Gorczyca</label><label><input type="checkbox" value="11"> Sezam</label><label><input type="checkbox" value="12"> Dwutlenek siarki</label><label><input type="checkbox" value="13"> Łubin</label><label><input type="checkbox" value="14"> Mięczaki</label></div>
+  <p class="legendline">To tylko pomoc w wyborze. Nie zastępuje rozmowy z obsługą przy ciężkiej alergii.</p>
+</details>
+
+<h2><span class="sec">Sekcja 1</span> Pizze, sosy i dodatki</h2>
+<p class="muted">Skład przepisany z menu. Wszystkie pizze mają 30 cm i ciasto dojrzewające 24 h.</p>
+<div class="grid" id="menuList">
+<article class="it" data-has="1,7" data-may=""><h3>Margherita</h3><p class="comp">Sos pomidorowy San Marzano, mozzarella fior di latte, bazylia</p><p class="als"><span class="al" title="Gluten (1)">Gluten <i>1</i></span><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span></p><p class="flag" hidden></p></article>
+<article class="it" data-has="1,7" data-may="6,10"><h3>Pepperoni</h3><p class="comp">Sos pomidorowy San Marzano, mozzarella fior di latte, pepperoni, oregano</p><p class="als"><span class="al" title="Gluten (1)">Gluten <i>1</i></span><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span><span class="al may" title="Soja (6)">Soja <i>6</i></span><span class="al may" title="Gorczyca (10)">Gorczyca <i>10</i></span></p><p class="note">Pepperoni i salami piccante zależnie od producenta mogą dodatkowo zawierać laktozę, soję i gorczycę. Sprawdzamy etykietę aktualnej partii.</p><p class="flag" hidden></p></article>
+<article class="it" data-has="1,7,3" data-may=""><h3>Prosciutto</h3><p class="comp">Sos pomidorowy San Marzano, mozzarella fior di latte, szynka prosciutto crudo, rukola, grana padano</p><p class="als"><span class="al" title="Gluten (1)">Gluten <i>1</i></span><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span><span class="al" title="Jaja (3)">Jaja <i>3</i></span></p><p class="note">Grana Padano jest produkowany z lizozymem z białka jaja kurzego, dlatego liczymy go jako alergen (jaja).</p><p class="flag" hidden></p></article>
+<article class="it" data-has="1,7" data-may=""><h3>Vegetariana</h3><p class="comp">Sos pomidorowy San Marzano, mozzarella fior di latte, cebula, pieczarki, karczochy</p><p class="als"><span class="al" title="Gluten (1)">Gluten <i>1</i></span><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span></p><p class="flag" hidden></p></article>
+<article class="it" data-has="1,7" data-may="6,10"><h3>Diavola</h3><p class="comp">Sos pomidorowy San Marzano, mozzarella fior di latte, salami piccante, papryczka jalapeño</p><p class="als"><span class="al" title="Gluten (1)">Gluten <i>1</i></span><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span><span class="al may" title="Soja (6)">Soja <i>6</i></span><span class="al may" title="Gorczyca (10)">Gorczyca <i>10</i></span></p><p class="note">Salami piccante zależnie od producenta może dodatkowo zawierać laktozę, soję i gorczycę.</p><p class="flag" hidden></p></article>
+<article class="it" data-has="1,7" data-may="6,10"><h3>Carbonara</h3><p class="comp">Biała baza, mozzarella fior di latte, por, boczek</p><p class="als"><span class="al" title="Gluten (1)">Gluten <i>1</i></span><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span><span class="al may" title="Soja (6)">Soja <i>6</i></span><span class="al may" title="Gorczyca (10)">Gorczyca <i>10</i></span></p><p class="note">Boczek parzony może zawierać soję i gorczycę. Sprawdzamy etykietę aktualnej partii.</p><p class="flag" hidden></p></article>
+<article class="it" data-has="1,7,3" data-may=""><h3>Quattro Formaggi</h3><p class="comp">Biała baza, mozzarella fior di latte, gorgonzola, grana padano, provola</p><p class="als"><span class="al" title="Gluten (1)">Gluten <i>1</i></span><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span><span class="al" title="Jaja (3)">Jaja <i>3</i></span></p><p class="note">Grana Padano jest produkowany z lizozymem z białka jaja kurzego, dlatego liczymy go jako alergen (jaja).</p><p class="flag" hidden></p></article>
+<article class="it" data-has="1,7" data-may=""><h3>Cotto</h3><p class="comp">Sos pomidorowy San Marzano, mozzarella fior di latte, szynka cotto, pieczarki, oregano</p><p class="als"><span class="al" title="Gluten (1)">Gluten <i>1</i></span><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span></p><p class="note">Szynka cotto może zawierać laktozę.</p><p class="flag" hidden></p></article>
+<article class="it" data-has="1,7,3" data-may=""><h3>Nduja</h3><p class="comp">Sos pomidorowy San Marzano, grana padano, czerwona cebula, mozzarella fior di latte, nduja, mascarpone</p><p class="als"><span class="al" title="Gluten (1)">Gluten <i>1</i></span><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span><span class="al" title="Jaja (3)">Jaja <i>3</i></span></p><p class="note">Grana Padano zawiera lizozym z jaja. Skład nduji sprawdzamy na etykiecie aktualnej partii.</p><p class="flag" hidden></p></article>
+<article class="it" data-has="7,3" data-may=""><h3>Sos czosnkowy</h3><p class="comp">Aromatyczny sos czosnkowy do pizzy</p><p class="als"><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span><span class="al" title="Jaja (3)">Jaja <i>3</i></span></p><p class="note">Typowo zawiera majonez lub jogurt, więc mleko i jajka.</p><p class="flag" hidden></p></article>
+<article class="it" data-has="" data-may=""><h3>Sos pomidorowy</h3><p class="comp">Klasyczny sos pomidorowy ziołowy</p><p class="als"><span class="al none">brak alergenów</span></p><p class="flag" hidden></p></article>
+<article class="it" data-has="1" data-may=""><h3>Spaghetti Bolognese</h3><p class="comp">Makaron spaghetti w domowym sosie bolognese</p><p class="als"><span class="al" title="Gluten (1)">Gluten <i>1</i></span></p><p class="note">Zapytaj obsługę o aktualną recepturę sosu bolognese (np. seler).</p><p class="flag" hidden></p></article>
+<article class="it" data-has="" data-may=""><h3>Frytki</h3><p class="comp">Chrupiące frytki</p><p class="als"><span class="al none">brak alergenów</span></p><p class="note">Smażone w oleju. Zapytaj obsługę o kontakt krzyżowy.</p><p class="flag" hidden></p></article>
+</div>
+
+<h2><span class="sec">Sekcja 2</span> Produkty od dostawcy</h2>
+<p class="muted">Wykaz z faktur dostawcy (Bidfood), uproszczony. „Może zawierać” oznacza, że zależy to od producenta lub partii.</p>
+<table id="prodList"><thead><tr><th>Produkt</th><th>Alergeny</th></tr></thead><tbody>
+<tr data-has="1" data-may=""><td><b>Mąka pszenna Pizzeria Blu typ 00, 25 kg</b><br><span class="br">Caputo 1924</span><br><span class="note">Ciasto pizzy, 24 h dojrzewania.</span></td><td><span class="al" title="Gluten (1)">Gluten <i>1</i></span></td></tr>
+<tr data-has="1" data-may=""><td><b>Semolina rimacinata drobnoziarnista, 5 kg</b><br><span class="br">Mininni</span><br><span class="note">Do formowania ciasta.</span></td><td><span class="al" title="Gluten (1)">Gluten <i>1</i></span></td></tr>
+<tr data-has="" data-may=""><td><b>Pomidory Pelati, 2,55 kg</b><br><span class="br">La Regina</span><br><span class="note">Baza sosu pomidorowego.</span></td><td><span class="al none">brak alergenów</span></td></tr>
+<tr data-has="" data-may=""><td><b>Pomidorki koktajlowe podsuszane, połówki 770 g</b><br><span class="br">Ginos</span></td><td><span class="al none">brak alergenów</span></td></tr>
+<tr data-has="7" data-may=""><td><b>Ser mozzarella Fior di Latte julienne, 3 kg</b><br><span class="br">Latteria Sorrentina</span></td><td><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span></td></tr>
+<tr data-has="7" data-may=""><td><b>Ser Gorgonzola DOP, kostka 500 g</b><br><span class="br">Igor</span></td><td><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span></td></tr>
+<tr data-has="7,3" data-may=""><td><b>Ser Grana Padano DOP tarty, 1 kg</b><br><span class="br">Arco</span><br><span class="note">Lizozym (z białka jaja). Jeśli etykieta aktualnej partii tego nie wskazuje, napisz do nas.</span></td><td><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span><span class="al" title="Jaja (3)">Jaja <i>3</i></span></td></tr>
+<tr data-has="7" data-may=""><td><b>Ser Provola wędzony, 1 kg</b><br><span class="br">Latteria Sorrentina</span></td><td><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span></td></tr>
+<tr data-has="" data-may="6,10"><td><b>Boczek parzony, plastry ok. 0,7 kg</b><br><span class="br">4Cater</span><br><span class="note">Zależnie od partii.</span></td><td><span class="al may" title="Soja (6)">Soja <i>6</i></span><span class="al may" title="Gorczyca (10)">Gorczyca <i>10</i></span></td></tr>
+<tr data-has="" data-may="7"><td><b>Prosciutto Crudo, plastry 500 g</b><br><span class="br">San Carlo</span></td><td><span class="al may" title="Laktoza (7)">Laktoza <i>7</i></span></td></tr>
+<tr data-has="" data-may="7"><td><b>Prosciutto Cotto Scelto b/k, ok. 3 kg</b><br><span class="br">Sant&#x27;Orso</span></td><td><span class="al may" title="Laktoza (7)">Laktoza <i>7</i></span></td></tr>
+<tr data-has="" data-may="7,6,10"><td><b>Salami Napoli Dolce, ok. 1,6 kg</b><br><span class="br">San Carlo</span><br><span class="note">Zależnie od partii.</span></td><td><span class="al may" title="Laktoza (7)">Laktoza <i>7</i></span><span class="al may" title="Soja (6)">Soja <i>6</i></span><span class="al may" title="Gorczyca (10)">Gorczyca <i>10</i></span></td></tr>
+<tr data-has="" data-may=""><td><b>Nduja di Spilinga, wiaderko 800 g</b><br><span class="br">Livasi</span><br><span class="note">Alergeny podamy po sprawdzeniu etykiety. Zapytaj obsługę.</span></td><td><span class="al unk">do potwierdzenia</span></td></tr>
+<tr data-has="" data-may=""><td><b>Czosnek obrany, 1 kg</b><br><span class="br">Warzywo świeże (Hiszpania)</span></td><td><span class="al none">brak alergenów</span></td></tr>
+<tr data-has="" data-may=""><td><b>Rukola myta, 300 g</b><br><span class="br">Horeca Fresh (Polska)</span></td><td><span class="al none">brak alergenów</span></td></tr>
+<tr data-has="" data-may=""><td><b>Frytki cienkie 7 mm, 2,5 kg</b><br><span class="br">Farm Frites</span><br><span class="note">Sprawdzamy etykietę partii.</span></td><td><span class="al none">brak alergenów</span></td></tr>
+<tr data-has="7" data-may=""><td><b>Mascarpone</b><br><span class="br">do pizzy Nduja</span></td><td><span class="al" title="Laktoza (7)">Laktoza <i>7</i></span></td></tr>
+</tbody></table>
+
+<h2><span class="sec">Sekcja 3</span> Oliwy smakowe</h2>
+<table class="prod"><thead><tr><th>Produkt</th><th>Alergeny</th></tr></thead><tbody>
+<tr data-has="" data-may=""><td><b>Przyprawa na bazie oliwy z oliwek: chilli, cytrynowa, bazyliowa, truflowa (250 ml)</b><br><span class="br">La Presa Romana</span></td><td><span class="al none">brak alergenów</span></td></tr>
+<tr data-has="" data-may=""><td><b>Przyprawa na bazie oliwy: pomace czosnek (1,5 l)</b><br><span class="br">La Presa Romana</span></td><td><span class="al none">brak alergenów</span></td></tr>
+</tbody></table>
+
+<h2><span class="sec">Sekcja 4</span> Produkty spoza stałego menu</h2>
+<p class="muted">Pojawiają się na fakturach, ale nie ma ich w stałej ofercie.</p>
+<table class="prod"><thead><tr><th>Produkt</th><th>Alergeny</th></tr></thead><tbody>
+<tr data-has="" data-may=""><td><b>Stripsy z kurczaka, mrożone, 1 kg</b><br><span class="br">Eat Meat</span><br><span class="note">Alergeny podamy po sprawdzeniu etykiety. Zapytaj obsługę.</span></td><td><span class="al unk">do potwierdzenia</span></td></tr>
+<tr data-has="" data-may=""><td><b>Kebab z piersi kurczaka pieczony krojony, mrożony, 2 kg</b><br><span class="br">Al Safar</span><br><span class="note">Alergeny podamy po sprawdzeniu etykiety. Zapytaj obsługę.</span></td><td><span class="al unk">do potwierdzenia</span></td></tr>
+<tr data-has="2" data-may=""><td><b>Krewetka 31/40 surowa obrana bez ogona, 0,75 kg</b><br><span class="br">Sea Story</span><br><span class="note">Krewetki usunięte z oferty. Na kuchni mogą pojawić się kontakty krzyżowe.</span></td><td><span class="al" title="Skorupiaki (2)">Skorupiaki <i>2</i></span></td></tr>
+</tbody></table>
+
+<h2>Legenda 14 alergenów wg UE 1169/2011</h2>
+<ul class="legend"><li><b>1</b> Gluten</li><li><b>2</b> Skorupiaki</li><li><b>3</b> Jaja</li><li><b>4</b> Ryby</li><li><b>5</b> Orzeszki ziemne</li><li><b>6</b> Soja</li><li><b>7</b> Laktoza</li><li><b>8</b> Orzechy</li><li><b>9</b> Seler</li><li><b>10</b> Gorczyca</li><li><b>11</b> Sezam</li><li><b>12</b> Dwutlenek siarki</li><li><b>13</b> Łubin</li><li><b>14</b> Mięczaki</li></ul>
+
+<footer>
+<p>Informacje pochodzą z etykiet i opisów dostawców i mogą się zmienić, gdy zmienimy producenta lub partię. W razie wątpliwości dzwoń: <a href="tel:668862396">668 862 396</a>.</p>
+<p class="noprint"><a href="/">Strona główna</a> · <a href="polityka-prywatnosci.html">Polityka prywatności</a> · <a href="regulamin.html">Regulamin</a></p>
+</footer>
+</main>
+<script>
+(function(){
+  var AL={1:"Gluten",2:"Skorupiaki",3:"Jaja",4:"Ryby",5:"Orzeszki ziemne",6:"Soja",7:"Laktoza",8:"Orzechy",9:"Seler",10:"Gorczyca",11:"Sezam",12:"Dwutlenek siarki",13:"Łubin",14:"Mięczaki"};
+  var items=[].slice.call(document.querySelectorAll(".it, #prodList tr[data-has], table.prod tr[data-has]"));
+  var boxes=[].slice.call(document.querySelectorAll("#flt input"));
+  function list(s){return s?s.split(",").filter(Boolean).map(Number):[];}
+  function names(a){return a.map(function(n){return AL[n]+" ("+n+")";}).join(", ");}
+  function run(){
+    var sel=boxes.filter(function(b){return b.checked;}).map(function(b){return Number(b.value);});
+    items.forEach(function(el){
+      var isRow=el.tagName==="TR";
+      var flag=el.querySelector(".flag");
+      if(isRow&&!flag){ flag=document.createElement("span"); flag.className="flag"; flag.hidden=true; el.firstElementChild.appendChild(flag); }
+      el.classList.remove("bad","warn");
+      if(flag){flag.hidden=true;flag.textContent="";}
+      if(!sel.length) return;
+      var has=list(el.dataset.has).filter(function(n){return sel.indexOf(n)>-1;});
+      var may=list(el.dataset.may).filter(function(n){return sel.indexOf(n)>-1;});
+      var unk=!!el.querySelector(".unk");
+      if(has.length){ el.classList.add("bad"); flag.textContent="Zawiera: "+names(has); flag.hidden=false; }
+      else if(may.length){ el.classList.add("warn"); flag.textContent="Może zawierać: "+names(may); flag.hidden=false; }
+      else if(unk){ el.classList.add("warn"); flag.textContent="Skład do potwierdzenia, zapytaj obsługę"; flag.hidden=false; }
+    });
+  }
+  boxes.forEach(function(b){b.addEventListener("change",run);});
+})();
+</script>
+</body></html>
