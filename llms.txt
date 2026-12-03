@@ -5,7 +5,7 @@
 - Adres: Głuponie 103, 64-316 Kuślin, Wielkopolska, Polska
 - Telefon (zamówienia telefoniczne): +48 668 862 396
 - Strona i aktualne menu z cenami: https://wloskarobota.eu/
-- Alergeny (skład i alergeny każdej pizzy, sosów i dodatków, produkty od dostawców): https://wloskarobota.eu/alergeny.html
+- Alergeny (skład i alergeny każdej pizzy, sosów i dodatków, użyte produkty): https://wloskarobota.eu/alergeny.html
 - Aktualne godziny otwarcia i dowóz: https://wloskarobota.eu/ (sekcje Kontakt i Dowóz)
 - Dowóz: Głuponie, Trzcianka, Tomaszewo, Michorzewo, Kuślin, Zygmuntowo, Chraplewo, Marszewo, Michorzewko, Wymysłowo, Dąbrowa, Łęczyce, Dąbrowa Nowa, Rudniki, Wąsowo, Jastrzębniki, Krystianowo
 - Strony miejscowości: https://wloskarobota.eu/pizza-kuslin/ (analogicznie /pizza-<miejscowosc>/)
