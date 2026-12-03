@@ -93,6 +93,13 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
 <article class="it" data-has="" data-may=""><h3>Frytki</h3><p class="comp">Chrupiące frytki</p><p class="als"><span class="al none">brak alergenów</span></p><p class="note">Smażone w oleju. Zapytaj obsługę o kontakt krzyżowy.</p><p class="flag" hidden></p></article>
 </div>
 
+<section id="swSection" style="display:none">
+<h2><span class="sec">Menu</span> Pizze swojskie</h2>
+<p class="muted">Osobne menu z naszymi pizzami po swojsku. Lista uzupełnia się sama, gdy dodamy nową pozycję.</p>
+<div class="grid" id="swList"></div>
+</section>
+<p class="muted" id="dynErr" style="display:none">Nie udało się wczytać pozycji dodanych niedawno do menu. Zapytaj obsługę o ich alergeny: 668 862 396.</p>
+
 <h2><span class="sec">Sekcja 2</span> Użyte produkty</h2>
 <p class="muted">Uproszczony wykaz produktów używanych w kuchni. „Może zawierać” oznacza, że zależy to od producenta lub partii.</p>
 <table id="prodList"><thead><tr><th>Produkt</th><th>Alergeny</th></tr></thead><tbody>
@@ -140,11 +147,11 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
 <script>
 (function(){
   var AL={1:"Gluten",2:"Skorupiaki",3:"Jaja",4:"Ryby",5:"Orzeszki ziemne",6:"Soja",7:"Laktoza",8:"Orzechy",9:"Seler",10:"Gorczyca",11:"Sezam",12:"Dwutlenek siarki",13:"Łubin",14:"Mięczaki"};
-  var items=[].slice.call(document.querySelectorAll(".it, #prodList tr[data-has], table.prod tr[data-has]"));
   var boxes=[].slice.call(document.querySelectorAll("#flt input"));
   function list(s){return s?s.split(",").filter(Boolean).map(Number):[];}
   function names(a){return a.map(function(n){return AL[n]+" ("+n+")";}).join(", ");}
   function run(){
+    var items=[].slice.call(document.querySelectorAll(".it, #prodList tr[data-has], table.prod tr[data-has]"));
     var sel=boxes.filter(function(b){return b.checked;}).map(function(b){return Number(b.value);});
     items.forEach(function(el){
       var isRow=el.tagName==="TR";
@@ -162,6 +169,48 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
     });
   }
   boxes.forEach(function(b){b.addEventListener("change",run);});
+  window.alRescan=run;
 })();
+</script>
+<script type="module">
+/* Pozycje dodane w panelu admina czytamy z bazy (ustawienia strony są publiczne do odczytu), więc karta uzupełnia się sama. */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const cfg = { apiKey: "AIzaSyDoqjW1vcVdcDh_zEhrI3s6jLxINedh8G0", authDomain: "wloskarobota-4c044.firebaseapp.com", projectId: "wloskarobota-4c044", storageBucket: "wloskarobota-4c044.firebasestorage.app", messagingSenderId: "304699522128", appId: "1:304699522128:web:eb35d88706ef3a6f6a6555" };
+const AL = {1:"Gluten",2:"Skorupiaki",3:"Jaja",4:"Ryby",5:"Orzeszki ziemne",6:"Soja",7:"Laktoza",8:"Orzechy",9:"Seler",10:"Gorczyca",11:"Sezam",12:"Dwutlenek siarki",13:"Łubin",14:"Mięczaki"};
+const CATS = ["klasyczne","miesne","vege","swojskie","sosy","makarony","dodatki"];
+const list = (v) => [...new Set((Array.isArray(v) ? v : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 14))].sort((a, b) => a - b);
+function chip(n, may) { const s = document.createElement("span"); s.className = "al" + (may ? " may" : ""); s.append(AL[n] + " "); const i = document.createElement("i"); i.textContent = n; s.append(i); return s; }
+function card(p) {
+  const art = document.createElement("article"); art.className = "it";
+  const has = p.alok ? list(p.al) : [], may = p.alok ? list(p.alm).filter((n) => !has.includes(n)) : [];
+  art.dataset.has = has.join(","); art.dataset.may = may.join(",");
+  const h = document.createElement("h3"); h.textContent = p.name.replace(/^\s*\d+\.\s*/, ""); art.append(h);
+  if (p.desc) { const c = document.createElement("p"); c.className = "comp"; c.textContent = p.desc; art.append(c); }
+  const als = document.createElement("p"); als.className = "als";
+  if (!p.alok) { const u = document.createElement("span"); u.className = "al unk"; u.textContent = "do potwierdzenia"; als.append(u); }
+  else if (!has.length && !may.length) { const u = document.createElement("span"); u.className = "al none"; u.textContent = "brak alergenów"; als.append(u); }
+  else { has.forEach((n) => als.append(chip(n, false))); may.forEach((n) => als.append(chip(n, true))); }
+  art.append(als);
+  if (!p.alok) { const n = document.createElement("p"); n.className = "note"; n.textContent = "Alergeny tej pozycji są w trakcie uzupełniania. Zapytaj obsługę."; art.append(n); }
+  const f = document.createElement("p"); f.className = "flag"; f.hidden = true; art.append(f);
+  return art;
+}
+try {
+  const db = getFirestore(initializeApp(cfg));
+  const snap = await getDoc(doc(db, "site", "config"));
+  const prods = snap.exists() && Array.isArray(snap.data().products) ? snap.data().products : [];
+  const seen = new Set([...document.querySelectorAll("#menuList .it h3")].map((e) => e.textContent.trim().toLowerCase()));
+  let sw = 0;
+  prods.filter((p) => p && typeof p.name === "string" && p.name.trim() && typeof p.price === "string" && p.price.trim()).slice(0, 40).forEach((p) => {
+    const k = p.name.replace(/^\s*\d+\.\s*/, "").trim().toLowerCase();
+    if (seen.has(k)) return; seen.add(k);
+    const el = card(p);
+    if (p.cat === "swojskie") { document.getElementById("swList").append(el); sw++; }
+    else document.getElementById("menuList").append(el);
+  });
+  if (sw) document.getElementById("swSection").style.display = "";
+  if (window.alRescan) window.alRescan();
+} catch (e) { document.getElementById("dynErr").style.display = ""; }
 </script>
 </body></html>

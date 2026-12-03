@@ -1655,7 +1655,7 @@ async function showCustomer(uid, target, withNext) {
 }
 /* ---------- cennik i kalkulator zamówienia dla kasy (aktualne ceny ze strony) ---------- */
 let posCart = {}, posUse = {}, posUid = "", posOpen = false;
-const POS_PIZZA = ["klasyczne", "miesne", "vege"];
+const POS_PIZZA = ["klasyczne", "miesne", "vege", "swojskie"];
 const posMoney = (n) => (Math.round(n * 100) / 100).toFixed(2).replace(".", ",") + " zł";
 function posItems() {
   return menuEls().filter((e) => !e.classList.contains("is-hidden")).map((e) => {
@@ -2196,8 +2196,20 @@ const DELIVERY_DEFAULT = ["Głuponie", "Trzcianka", "Tomaszewo", "Michorzewo", "
 // Link do formularza opinii w Google (domyślny; admin może go zmienić lub wyczyścić w panelu: Strona → Opinie w Google).
 const GOOGLE_REVIEW_DEFAULT = "https://g.page/r/CUq2_T6CQcy5EAE/review";
 let siteCfg = { prices: {}, unavailable: {}, hidden: {}, badges: {}, qz: {}, heroVideo: "", heroSound: true, products: [], campaigns: [], notice: null, dish: null, delivery: { places: DELIVERY_DEFAULT }, googleReviewUrl: GOOGLE_REVIEW_DEFAULT, reviews: [], googleMapsUrl: "", theme: "auto", levelsOn: false, levels: null, refOn: false, poll: null, hours: null };
-const PROD_CATS = [["klasyczne", "Klasyczne"], ["miesne", "Mięsne"], ["vege", "Wege"], ["sosy", "Sosy"], ["makarony", "Makarony"], ["dodatki", "Dodatki"]];
+const PROD_CATS = [["klasyczne", "Klasyczne"], ["miesne", "Mięsne"], ["vege", "Wege"], ["swojskie", "Pizze swojskie"], ["sosy", "Sosy"], ["makarony", "Makarony"], ["dodatki", "Dodatki"]];
 const MAX_PRODUCTS = 40;
+/* 14 alergenów wg UE 1169/2011 (numeracja jak na Karcie alergenów) */
+const AL14 = [[1, "Gluten"], [2, "Skorupiaki"], [3, "Jaja"], [4, "Ryby"], [5, "Orzeszki ziemne"], [6, "Soja"], [7, "Laktoza"], [8, "Orzechy"], [9, "Seler"], [10, "Gorczyca"], [11, "Sezam"], [12, "Dwutlenek siarki"], [13, "Łubin"], [14, "Mięczaki"]];
+const alList = (v) => [...new Set((Array.isArray(v) ? v : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 14))].sort((a, b) => a - b);
+const alName = (n) => (AL14.find((a) => a[0] === n) || [n, "?"])[1] + " (" + n + ")";
+// linia „Alergeny” pod pozycją dodaną w panelu; dopóki nie uzupełnisz alergenów w panelu, klient widzi „zapytaj obsługę”
+function alText(p) {
+  if (!p || !p.alok) return "zapytaj obsługę";
+  const has = alList(p.al), may = alList(p.alm).filter((n) => !has.includes(n));
+  return (has.length ? has.map(alName).join(", ") : "brak") + (may.length ? " · może zawierać: " + may.map(alName).join(", ") : "");
+}
+// słowa w nazwie/opisie, które podpowiadają alergen (do ostrzeżenia przy zapisie w panelu)
+const AL_GUESS = [[2, /krewet|gamber|langust|homar|krab/i], [14, /małż|mule\b|ostryg|kalmar|ośmiorn/i], [4, /\bryb|tuńczyk|tunczyk|łosoś|losos|anchois|acciug|dorsz/i], [3, /\bjaj|jajk|majonez/i], [7, /\bser\b|sera\b|mozzarell|mascarpone|gorgonzol|provol|grana|parmezan|śmietan|jogurt|mleko|masło|maslo|ricotta/i], [1, /mąk|maka\b|ciasto|makaron|spaghetti|panier|bułk/i], [6, /\bsoj/i], [9, /seler/i], [10, /gorczyc|musztard/i], [11, /sezam/i], [8, /orzech|migdał|pistacj|nerkowc/i], [5, /orzeszk|arachid/i]];
 const QZ_TYPES = [["meat", "🥓 Mięsna"], ["sea", "🦐 Owoce morza"], ["vege", "🌱 Bez mięsa"], ["none", "🚫 Nie pokazuj w quizie"]];
 /* wideo w tle: "" = nowe domyślne, "old" = poprzednie, albo własny plik video/xxx.mp4 / link https */
 function cleanHeroVideo(v) {
@@ -2283,7 +2295,7 @@ function cleanQz(m) { const o = {}; if (m && typeof m === "object") Object.keys(
 const qzSelectHtml = (cls, cur) => `<label class="rb-qz-row">🍕 Quiz „Dobierz mi pizzę”: <select class="${cls}" aria-label="Rodzaj pizzy w quizie"><option value="">Auto (po opisie)</option>${QZ_TYPES.map((t) => `<option value="${t[0]}"${cur === t[0] ? " selected" : ""}>${t[1]}</option>`).join("")}</select></label>`;
 const BADGES = [["hit", "🔥 Hit"], ["ostra", "🌶 Ostra"], ["wege", "🌱 Wege"], ["nowosc", "⭐ Nowość"], ["polecamy", "👍 Polecamy"]];
 const badgeIds = (v) => (Array.isArray(v) ? v : []).filter((b) => BADGES.some((x) => x[0] === b));
-const menuEls = () => [...document.querySelectorAll("#menuGrid .menu-item")];
+const menuEls = () => [...document.querySelectorAll("#menuGrid .menu-item, #menuGridSwojskie .menu-item")];
 const itemKey = (el) => ((el.querySelector(".menu-item-title") || {}).textContent || "").replace(/^\s*\d+\.\s*/, "").trim().toLowerCase();
 const itemName = (el) => ((el.querySelector(".menu-item-title") || {}).textContent || "").replace(/^\s*\d+\.\s*/, "").trim();
 menuEls().forEach((el) => {
@@ -2377,8 +2389,8 @@ function validProduct(p) {
 }
 
 function renderProducts() {
-  document.querySelectorAll("#menuGrid .menu-item[data-custom]").forEach((e) => e.remove());
-  const grid = $("menuGrid");
+  document.querySelectorAll("#menuGrid .menu-item[data-custom], #menuGridSwojskie .menu-item[data-custom]").forEach((e) => e.remove());
+  const grid = $("menuGrid"), swGrid = $("menuGridSwojskie");
   if (!grid) return;
   siteCfg.products.filter(validProduct).slice(0, MAX_PRODUCTS).forEach((p) => {
     const el = document.createElement("div");
@@ -2391,8 +2403,10 @@ function renderProducts() {
     el.dataset.qz = qzType(p.qz);
     const tags = (Array.isArray(p.tags) ? p.tags : []).filter((t) => typeof t === "string" && t.trim()).slice(0, 3);
     el.innerHTML = '<div class="menu-item-content"><div class="menu-item-header"><h3 class="menu-item-title">' + esc(p.name) + '</h3><span class="menu-item-price">' + esc(p.price) + "</span></div>" +
-      (p.desc ? '<p class="menu-item-desc">' + esc(p.desc) + "</p>" : "") +
+      (p.desc ? '<p class="menu-item-desc has-al">' + esc(p.desc) + "</p>" : "") +
+      '<p class="menu-item-al"><b>Alergeny:</b> ' + esc(alText(p)) + "</p>" +
       (tags.length ? '<div class="menu-item-sizes">' + tags.map((t) => '<span class="size-badge">' + esc(t) + "</span>").join("") + "</div>" : "") + "</div>";
+    if (el.dataset.category === "swojskie" && swGrid) { swGrid.appendChild(el); return; }   // osobne menu „Pizze swojskie”
     // wstawiamy za ostatnią pozycją tej samej grupy (pizze razem, sosy razem…), a nie na końcu całego menu
     const grp = (c) => (/klasyczne|miesne|vege/.test(c || "") ? "pizza" : (c || "").split(/\s+/)[0]);
     const mine = grp(el.dataset.category);
@@ -2418,7 +2432,7 @@ function qzPizzas() {
     const key = itemKey(el), cat = el.dataset.category || "";
     const qt = el.dataset.custom ? qzType(el.dataset.qz) : qzType(siteCfg.qz[key]);
     if (qt === "none") return null;
-    if (!qt && !(/klasyczne|miesne|vege/.test(cat) || looksPizza(el))) return null;
+    if (!qt && !(/klasyczne|miesne|vege|swojskie/.test(cat) || looksPizza(el))) return null;
     const bd = el.dataset.custom ? badgeIds((el.dataset.badges || "").split(",")) : badgeIds(siteCfg.badges[key]);
     const txt = itemName(el) + " " + ((el.querySelector(".menu-item-desc") || {}).textContent || "");
     // rodzaj z ręcznego tagu w panelu; bez tagu zgadujemy z nazwy i opisu
@@ -2495,7 +2509,8 @@ function printMenu() {
     if (!cat) return;
     const price = ((el.querySelector(".menu-item-price") || {}).textContent || "").replace(/\u00a0/g, " ").trim();
     const desc = ((el.querySelector(".menu-item-desc") || {}).textContent || "").trim();
-    cat.rows.push('<div class="pm-row"><span>' + esc(itemName(el)) + "</span><b>" + esc(price) + "</b></div>" + (desc ? '<div class="pm-desc">' + esc(desc) + "</div>" : ""));
+    const al = ((el.querySelector(".menu-item-al") || {}).textContent || "").trim();
+    cat.rows.push('<div class="pm-row"><span>' + esc(itemName(el)) + "</span><b>" + esc(price) + "</b></div>" + (desc ? '<div class="pm-desc">' + esc(desc) + "</div>" : "") + (al ? '<div class="pm-desc pm-al">' + esc(al) + "</div>" : ""));
   });
   const today = new Date().toLocaleDateString("pl-PL");
   const html = '<h1>Włoska Robota</h1><div class="pm-sub">Pizza z pieca · Głuponie · pizze 30 cm, ciasto 24 h</div>' +
@@ -2893,7 +2908,7 @@ function showPhotoBig(src, title) {
   document.body.appendChild(o);
 }
 (function bindPhotoClicks() {
-  const grid = $("menuGrid");
+  const grid = $("menu");
   if (!grid) return;
   grid.addEventListener("click", (e) => {
     const el = e.target.closest(".menu-item");
@@ -3185,6 +3200,14 @@ function prodRowHtml(p) {
     <input type="text" class="rb-prod-tags" maxlength="60" placeholder="Plakietki (opcjonalnie, po przecinku), np. 30cm, 24h" value="${esc((p.tags || []).join(", "))}" aria-label="Plakietki">
     ${qzSelectHtml("rb-prod-qz", qzType(p.qz))}
     <div class="rb-site-badges rb-prod-badges">${BADGES.map((b) => `<label><input type="checkbox" class="rb-prod-bd" data-b="${b[0]}"${badgeIds(p.badges).includes(b[0]) ? " checked" : ""}> ${b[1]}</label>`).join("")}</div>
+    <details class="rb-prod-al"${p.alok ? "" : " open"}>
+      <summary><b>Alergeny</b> ${p.alok ? "✔ uzupełnione" : "⚠ do uzupełnienia"}</summary>
+      <label class="rb-check"><input type="checkbox" class="rb-prod-alok"${p.alok ? " checked" : ""}> Alergeny uzupełnione (bez tego klient widzi „zapytaj obsługę”)</label>
+      <div class="rb-meta">Zawiera:</div>
+      <div class="rb-site-badges">${AL14.map((a) => `<label><input type="checkbox" class="rb-prod-alx" data-n="${a[0]}"${alList(p.al).includes(a[0]) ? " checked" : ""}> ${a[1]} (${a[0]})</label>`).join("")}</div>
+      <div class="rb-meta">Może zawierać (zależy od producenta lub partii):</div>
+      <div class="rb-site-badges">${AL14.map((a) => `<label><input type="checkbox" class="rb-prod-alm" data-n="${a[0]}"${alList(p.alm).includes(a[0]) ? " checked" : ""}> ${a[1]} (${a[0]})</label>`).join("")}</div>
+    </details>
     <div class="rb-prod-foot">
       <label class="rb-check"><input type="checkbox" class="rb-prod-un"${p.unavail ? " checked" : ""}> niedostępne dziś</label>
       <button type="button" class="rb-btn secondary small rb-prod-del">Usuń produkt</button>
@@ -3367,6 +3390,13 @@ $("rb-prod-list").addEventListener("change", (e) => {
   const row = e.target.closest(".rb-prod");
   if (!row) return;
   const qs = row.querySelector(".rb-prod-qz");
+  if (e.target.classList.contains("rb-prod-alx") || e.target.classList.contains("rb-prod-alm") || e.target.classList.contains("rb-prod-alok")) {
+    const ok = row.querySelector(".rb-prod-alok");
+    if (!e.target.classList.contains("rb-prod-alok")) ok.checked = true;
+    const sm = row.querySelector(".rb-prod-al summary");
+    if (sm) sm.innerHTML = "<b>Alergeny</b> " + (ok.checked ? "✔ uzupełnione" : "⚠ do uzupełnienia");
+    return;
+  }
   if (e.target.classList.contains("rb-prod-qz")) { qs.dataset.auto = ""; return; }
   if (e.target.classList.contains("rb-prod-cat") && qs && (qs.value === "" || qs.dataset.auto === "1")) { qs.value = { miesne: "meat", vege: "vege" }[e.target.value] || ""; qs.dataset.auto = "1"; }
 });
@@ -3437,7 +3467,14 @@ async function saveSite() {
     if (usedKeys.has(k)) { prodBad = "Produkt „" + name + "” już istnieje w menu — zmień nazwę."; return; }
     usedKeys.add(k);
     const bdg = [...row.querySelectorAll(".rb-prod-bd:checked")].map((c) => c.dataset.b);
-    products.push({ id: row.dataset.id, name, price, cat, desc, tags, badges: bdg, qz: qzType(row.querySelector(".rb-prod-qz").value), unavail: row.querySelector(".rb-prod-un").checked });
+    const alok = row.querySelector(".rb-prod-alok").checked;
+    const al = alList([...row.querySelectorAll(".rb-prod-alx:checked")].map((c) => c.dataset.n));
+    const alm = alList([...row.querySelectorAll(".rb-prod-alm:checked")].map((c) => c.dataset.n)).filter((n) => !al.includes(n));
+    if (alok) {
+      const miss = AL_GUESS.filter(([n, re]) => re.test(name + " " + desc) && !al.includes(n) && !alm.includes(n)).map(([n]) => alName(n));
+      if (miss.length && !confirm("Przy „" + name + "” w opisie wygląda na to, że jest: " + miss.join(", ") + ", a nie zaznaczyłeś tego w alergenach.\n\nZapisać mimo to?")) { prodBad = "Sprawdź alergeny produktu „" + name + "”."; return; }
+    }
+    products.push({ id: row.dataset.id, name, price, cat, desc, tags, badges: bdg, qz: qzType(row.querySelector(".rb-prod-qz").value), unavail: row.querySelector(".rb-prod-un").checked, alok, al, alm });
   });
   if (prodBad) { say( prodBad, "err"); return; }
   const parseZl = (v) => {
