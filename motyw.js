@@ -208,7 +208,7 @@
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
   }
   /* ---------- muzyka świąteczna ----------
-     Gra TYLKO gdy strona pokazuje Boże Narodzenie (motyw "mikolaj" z życzeniami "Wesołych Świąt!", 7–26.12).
+     Gra w dni wigilijne 24–26.12 (czas warszawski), gdy motyw świąteczny "mikolaj" włącza się automatycznie. Dodatkowo (do testów) gra, gdy ten motyw jest wybrany ręcznie w panelu admina.
      Gdy motyw zmieni się na inny (Sylwester itd.) albo zniknie – muzyka się zatrzymuje.
      Celowo bez żadnego przycisku wyciszania/pauzy. Utwór startuje od 4:00 oryginału (plik już tak przycięty),
      zapętlony; przy przechodzeniu między podstronami wznawia od miejsca, w którym skończył. */
@@ -295,7 +295,8 @@
     s.setProperty("--th-tint", t.tint); s.setProperty("--th-tint2", t.tint2);
     s.setProperty("--th-pat", patUrl(t.pat[0], t.pat[1]));
     b.dataset.theme = name;
-    xmasMusic(name === "mikolaj" && /Wesołych Świąt/.test(res.greet || t.greet));
+    var wp = warsawParts(), wmd = wp.m * 100 + wp.d;
+    xmasMusic(name === "mikolaj" && (setting === "mikolaj" || (wmd >= 1224 && wmd <= 1226)));   // auto: tylko dni wigilijne 24–26.12 (czas warszawski); wybrany ręcznie w panelu motyw „Mikołajki / Boże Narodzenie" = gra zawsze (test)
 
     var sub = !document.getElementById("home");
     if (sub) b.dataset.page = "sub";
