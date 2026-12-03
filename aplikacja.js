@@ -61,14 +61,23 @@ function setMsg(el, text, type) { el.textContent = text || ""; el.className = "r
 
 /* ---------- otwieranie / zamykanie zakładki ---------- */
 const overlay = $("rabat-overlay");
+/* wideo w tle nie gra, gdy panel jest otwarty (zasłania stronę, a dekodowanie wideo zacinało panel) */
+function heroPause(on) {
+  const v = $("heroVideo");
+  if (!v || v.dataset.lite === "1") return;
+  if (on) { if (!v.paused) { v.dataset.panelPause = "1"; v.pause(); } }
+  else if (v.dataset.panelPause === "1") { delete v.dataset.panelPause; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+}
 function openRabat() {
   overlay.classList.add("open");
+  heroPause(true);
   document.body.style.overflow = "hidden";
   if (location.hash !== "#konto") history.replaceState(null, "", "#konto");
 }
 function closeRabat() {
   stopScanner();
   overlay.classList.remove("open");
+  heroPause(false);
   delete overlay.dataset.games; wantGames = false;
   document.body.style.overflow = "";
   if (location.hash === "#konto") history.replaceState(null, "", location.pathname + location.search);
