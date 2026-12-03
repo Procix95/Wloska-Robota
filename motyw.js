@@ -207,10 +207,74 @@
       "<text x='88' y='122' font-size='28' opacity='.15' transform='rotate(-14 88 122)'>" + b + "</text></svg>";
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
   }
+  /* ---------- muzyka świąteczna ----------
+     Gra TYLKO gdy strona pokazuje Boże Narodzenie (motyw "mikolaj" z życzeniami "Wesołych Świąt!", 7–26.12).
+     Gdy motyw zmieni się na inny (Sylwester itd.) albo zniknie – muzyka się zatrzymuje.
+     Celowo bez żadnego przycisku wyciszania/pauzy. Utwór startuje od 4:00 oryginału (plik już tak przycięty),
+     zapętlony; przy przechodzeniu między podstronami wznawia od miejsca, w którym skończył. */
+  var XM_SRC = "/audio/swieta.mp3?v=1", XM_KEY = "wr_xmas_pos", XM_VOL = 0.45;
+  var xmAudio = null, xmWant = false, xmGestureOn = false, xmSaveT = 0;
+  function xmSavePos() {
+    if (!xmAudio) return;
+    try { sessionStorage.setItem(XM_KEY, String(Math.round(xmAudio.currentTime * 10) / 10)); } catch (_) {}
+  }
+  function xmTry() {
+    if (!xmWant || !xmAudio || document.hidden) return;
+    var p;
+    try { p = xmAudio.play(); } catch (_) { p = null; }
+    if (p && p.then) p.then(null, xmWaitGesture);
+  }
+  function xmWaitGesture() {
+    if (xmGestureOn) return;
+    xmGestureOn = true;
+    var evs = ["pointerdown", "keydown", "touchend", "click"];
+    var on = function () {
+      evs.forEach(function (n) { document.removeEventListener(n, on, true); });
+      xmGestureOn = false;
+      xmTry();
+    };
+    evs.forEach(function (n) { document.addEventListener(n, on, true); });
+  }
+  function xmasMusic(on) {
+    on = !!on;
+    if (on === xmWant && (xmAudio || !on)) { if (on) xmTry(); return; }
+    xmWant = on;
+    var b = document.body;
+    if (!on) {
+      if (xmAudio) { try { xmAudio.pause(); } catch (_) {} xmAudio.removeAttribute("src"); try { xmAudio.load(); } catch (_) {} xmAudio = null; }
+      if (b) delete b.dataset.xmasMusic;
+      try { sessionStorage.removeItem(XM_KEY); } catch (_) {}
+      try { window.dispatchEvent(new Event("wr-xmas")); } catch (_) {}
+      return;
+    }
+    if (b) b.dataset.xmasMusic = "1";
+    try { window.dispatchEvent(new Event("wr-xmas")); } catch (_) {}
+    if (!xmAudio) {
+      xmAudio = new Audio(XM_SRC);
+      xmAudio.loop = true; xmAudio.preload = "auto"; xmAudio.volume = XM_VOL;
+      var start = 0;
+      try { start = parseFloat(sessionStorage.getItem(XM_KEY)) || 0; } catch (_) {}
+      if (start > 0) xmAudio.addEventListener("loadedmetadata", function () {
+        try { if (start < xmAudio.duration - 3) xmAudio.currentTime = start; } catch (_) {}
+      }, { once: true });
+      xmAudio.addEventListener("timeupdate", function () {
+        var t = Date.now(); if (t - xmSaveT > 1000) { xmSaveT = t; xmSavePos(); }
+      });
+      window.addEventListener("pagehide", xmSavePos);
+    }
+    xmTry();
+  }
+  /* dla uprzejmości: gdy karta jest w tle – cisza, po powrocie dalej */
+  document.addEventListener("visibilitychange", function () {
+    if (!xmAudio) return;
+    if (document.hidden) { try { xmAudio.pause(); } catch (_) {} xmSavePos(); } else xmTry();
+  });
+
   var VARS = ["--th1", "--th2", "--th-grad", "--th-bar", "--th-c1", "--th-c2", "--th-tl", "--th-tr", "--th-row", "--th-logo", "--th-tint", "--th-tint2", "--th-pat"];
 
   function clearAll(b) {
     delete b.dataset.theme;
+    xmasMusic(false);
     VARS.forEach(function (v) { b.style.removeProperty(v); });
     ["theme-deco", "theme-bar", "theme-banner", "theme-subrow"].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
     var g = document.getElementById("theme-greet"); if (g) g.hidden = true;
@@ -231,6 +295,7 @@
     s.setProperty("--th-tint", t.tint); s.setProperty("--th-tint2", t.tint2);
     s.setProperty("--th-pat", patUrl(t.pat[0], t.pat[1]));
     b.dataset.theme = name;
+    xmasMusic(name === "mikolaj" && /Wesołych Świąt/.test(res.greet || t.greet));
 
     var sub = !document.getElementById("home");
     if (sub) b.dataset.page = "sub";

@@ -2243,7 +2243,7 @@ function applyHeroVideo() {
 /* dźwięk wideo: próbujemy włączyć go od razu po wejściu; gdy przeglądarka nie pozwala (wymaga kliknięcia),
    wideo gra wyciszone, a dźwięk włącza się przy pierwszym dotknięciu/kliknięciu. Po pierwszej pętli filmu dźwięk sam się wycisza. */
 let heroSndTried = false, heroLoops = 0, heroLastT = 0, heroGestureOn = false;
-const heroSoundOk = () => { const vid = $("heroVideo"); return !!(vid && siteCfg.heroSound && vid.dataset.lite !== "1" && siteCfg.heroVideo !== "old" && !photoIdx["strona-tlo"] && vid.style.display !== "none"); };
+const heroSoundOk = () => { const vid = $("heroVideo"); return !!(vid && !document.body.dataset.xmasMusic && siteCfg.heroSound && vid.dataset.lite !== "1" && siteCfg.heroVideo !== "old" && !photoIdx["strona-tlo"] && vid.style.display !== "none"); };
 function updateHeroSound() {
   const b = $("heroSound"), vid = $("heroVideo");
   if (!b || !vid) return;
@@ -2256,6 +2256,7 @@ function updateHeroSound() {
   b.setAttribute("aria-pressed", vid.muted ? "false" : "true");
   b.setAttribute("aria-label", vid.muted ? "Włącz dźwięk wideo" : "Wyłącz dźwięk wideo");
 }
+window.addEventListener("wr-xmas", () => { try { updateHeroSound(); } catch (_) {} });
 function heroAutoSound() {
   const vid = $("heroVideo");
   if (heroSndTried || !vid || !heroSoundOk()) return;
