@@ -479,7 +479,7 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
     window.WR_HERO_SRC = function (s) {
       if (s === 'old') return 'video/C0024.mp4?v=2';
       if (s && (/^https:\/\/\S{4,290}$/.test(s) || /^video\/[\w.\-\/]{1,100}\.(mp4|webm)$/i.test(s))) return s;
-      return mob ? 'video/hero-m.mp4?v=4' : 'video/hero-d.mp4?v=4';
+      return mob ? 'video/hero-m.mp4?v=5' : 'video/hero-d.mp4?v=5';
     };
     if (v && (slabo || ruch)) { v.dataset.lite = '1'; v.removeAttribute('autoplay'); v.preload = 'none'; v.load(); }
     else if (v) { v.dataset.src = WR_HERO_SRC(''); v.innerHTML = '<source src="' + v.dataset.src + '">'; v.load(); }
@@ -1149,7 +1149,7 @@ fadeEls.forEach(el => observer.observe(el));
      ===================================================================== -->
 
 <!-- ===== RABAT: STYLE ===== -->
-<link rel="stylesheet" href="/konto.css?v=11">
+<link rel="stylesheet" href="/konto.css?v=12">
 
 <!-- ===== RABAT: HTML ===== -->
 <div id="rabat-overlay" role="dialog" aria-modal="true" aria-labelledby="rb-title">
@@ -1932,7 +1932,7 @@ fadeEls.forEach(el => observer.observe(el));
   btns.forEach(function (b) { b.addEventListener("click", install); });
 })();
 </script>
-<script type="module" src="/aplikacja.js?v=24"></script>
+<script type="module" src="/aplikacja.js?v=25"></script>
 <script type="module" src="/straz.js?v=7"></script>
 <!-- ===== RABAT: KONIEC ===== -->
 
