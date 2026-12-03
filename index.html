@@ -337,6 +337,11 @@ body.dark .menu-item-desc {color: #aaa;}
 .menu-item-al {font-size: 0.82rem; color: var(--gray); margin-bottom: 1rem; line-height: 1.4;}
 .menu-item-al b {color: var(--red);}
 body.dark .menu-item-al {color: #aaa;}
+.menu-swojskie {margin-top: 3.5rem;}
+.menu-sub-title {font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; text-align: center; margin-bottom: 0.4rem;}
+.menu-sub-title span {background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;}
+.menu-sub-desc {text-align: center; color: var(--gray); margin-bottom: 2rem;}
+body.dark .menu-sub-desc {color: #aaa;}
 .menu-al-note {text-align: center; margin-top: 1.6rem; font-size: 0.95rem; color: var(--gray);}
 .menu-al-note a {color: var(--red); font-weight: 700;}
 .menu-print-row .menu-al-btn {text-decoration: none; margin-left: .5rem;}
@@ -623,6 +628,7 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
       <button class="category-btn" data-category="klasyczne">Klasyczne</button>
       <button class="category-btn" data-category="miesne">Mięsne</button>
       <button class="category-btn" data-category="vege">Wege</button>
+      <button class="category-btn" data-category="swojskie" id="catSwojskie" style="display:none">Pizze swojskie</button>
       <button class="category-btn" data-category="sosy">Sosy</button>
       <button class="category-btn" data-category="makarony">Makarony</button>
       <button class="category-btn" data-category="dodatki">Dodatki</button>
@@ -768,7 +774,12 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
         </div>
       </div>
     </div>
-    <p class="menu-al-note">Masz alergię? Zobacz pełną <a href="/alergeny.html">Kartę alergenów</a> ze składem wszystkich pozycji i produktów od dostawców. W razie wątpliwości zadzwoń: <a href="tel:668862396">668 862 396</a>.</p>
+    <div class="menu-swojskie" id="menuSwojskie" style="display:none">
+      <h3 class="menu-sub-title">Pizze <span>swojskie</span></h3>
+      <p class="menu-sub-desc">Nasze pizze po swojsku, z lokalnym smakiem.</p>
+      <div class="menu-grid" id="menuGridSwojskie"></div>
+    </div>
+    <p class="menu-al-note">Masz alergię? Zobacz pełną <a href="/alergeny.html">Kartę alergenów</a> ze składem wszystkich pozycji i alergenami w użytych produktach. W razie wątpliwości zadzwoń: <a href="tel:668862396">668 862 396</a>.</p>
   </div>
 </section>
  
@@ -944,10 +955,16 @@ const categoryBtns = document.querySelectorAll('.category-btn');
 function applyMenuFilter() {
   const act = document.querySelector('.category-btn.active');
   const category = act ? act.dataset.category : 'all';
-  document.querySelectorAll('#menuGrid .menu-item').forEach(item => {
+  document.querySelectorAll('#menuGrid .menu-item, #menuGridSwojskie .menu-item').forEach(item => {
     const itemCategories = (item.dataset.category || '').split(' ');
     item.style.display = (category === 'all' || itemCategories.includes(category)) ? '' : 'none';
   });
+  // osobne menu „Pizze swojskie”: widoczne, gdy są w nim pozycje (na „Wszystkie” i na własnej zakładce)
+  const sw = document.getElementById('menuSwojskie'), swBtn = document.getElementById('catSwojskie');
+  const hasSw = !!(sw && sw.querySelector('.menu-item'));
+  if (sw) sw.style.display = (hasSw && (category === 'all' || category === 'swojskie')) ? '' : 'none';
+  if (swBtn) swBtn.style.display = hasSw ? '' : 'none';
+  if (!hasSw && category === 'swojskie') { const all = document.querySelector('.category-btn[data-category="all"]'); if (all) all.click(); }
 }
 window.applyMenuFilter = applyMenuFilter;
 categoryBtns.forEach(btn => {
@@ -1132,7 +1149,7 @@ fadeEls.forEach(el => observer.observe(el));
      ===================================================================== -->
 
 <!-- ===== RABAT: STYLE ===== -->
-<link rel="stylesheet" href="/konto.css?v=10">
+<link rel="stylesheet" href="/konto.css?v=11">
 
 <!-- ===== RABAT: HTML ===== -->
 <div id="rabat-overlay" role="dialog" aria-modal="true" aria-labelledby="rb-title">
@@ -1915,7 +1932,7 @@ fadeEls.forEach(el => observer.observe(el));
   btns.forEach(function (b) { b.addEventListener("click", install); });
 })();
 </script>
-<script type="module" src="/aplikacja.js?v=23"></script>
+<script type="module" src="/aplikacja.js?v=24"></script>
 <script type="module" src="/straz.js?v=7"></script>
 <!-- ===== RABAT: KONIEC ===== -->
 

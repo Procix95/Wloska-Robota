@@ -462,6 +462,7 @@ body.dark .quiz-card{background:var(--dark-card);color:#eee}
   #print-menu .pm-row{display:flex;justify-content:space-between;gap:12pt;margin:5pt 0 0;break-inside:avoid;font-weight:700;font-size:11pt}
   #print-menu .pm-row b{white-space:nowrap}
   #print-menu .pm-desc{font-size:9pt;color:#444;margin:0 0 3pt;break-inside:avoid}
+  #print-menu .pm-al{font-size:8pt;color:#666;font-style:italic}
   #print-menu .pm-foot{margin-top:14pt;border-top:1px solid #999;padding-top:6pt;text-align:center;font-size:9pt;color:#333}
   @page{margin:14mm}
 }
@@ -612,6 +613,9 @@ body.dark .poll-opt{background:var(--dark-card)}
 #rabat-overlay .rb-prod .rb-prod-top{display:grid;grid-template-columns:1fr 92px;gap:8px}
 #rabat-overlay .rb-prod input,#rabat-overlay .rb-prod select,#rabat-overlay .rb-prod textarea{margin-bottom:8px}
 #rabat-overlay .rb-prod input.rb-prod-price{text-align:right}
+#rabat-overlay .rb-prod .rb-prod-al{margin:6px 0 10px;border:1px dashed var(--rb-border);border-radius:10px;padding:8px 10px}
+#rabat-overlay .rb-prod .rb-prod-al summary{cursor:pointer;font-size:14px}
+#rabat-overlay .rb-prod .rb-prod-al .rb-meta{margin:8px 0 4px}
 #rabat-overlay .rb-prod .rb-prod-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 #rabat-overlay .rb-prod .rb-check{margin:0}
 #rabat-overlay a.rb-btn{text-decoration:none;text-align:center;box-sizing:border-box;line-height:24px}

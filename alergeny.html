@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Karta alergenów – Włoska Robota</title>
-<meta name="description" content="Karta alergenów pizzerii Włoska Robota: skład i alergeny każdej pizzy, sosów i dodatków oraz lista alergenów w produktach od dostawców. Zgodnie z rozporządzeniem UE 1169/2011.">
+<meta name="description" content="Karta alergenów pizzerii Włoska Robota: skład i alergeny każdej pizzy, sosów i dodatków oraz alergeny w użytych produktach. Zgodnie z rozporządzeniem UE 1169/2011.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://wloskarobota.eu/alergeny.html">
 <meta name="theme-color" content="#CD212A">
@@ -66,7 +66,7 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
   <a class="btn call" href="tel:668862396">📞 Zapytaj: 668 862 396</a>
 </div>
 
-<div class="warnbox"><b>Masz alergię?</b> Ciasto z mąki pszennej i ser z mleka są w prawie każdej pizzy. Produkty mogą mieć kontakt krzyżowy na kuchni (ten sam piec, blat i sztućce). Przy ciężkiej alergii zadzwoń lub zapytaj obsługę <b>przed zamówieniem</b>. Szef kuchni poda informacje o aktualnej partii od dostawcy.</div>
+<div class="warnbox"><b>Masz alergię?</b> Ciasto z mąki pszennej i ser z mleka są w prawie każdej pizzy. Produkty mogą mieć kontakt krzyżowy na kuchni (ten sam piec, blat i sztućce). Przy ciężkiej alergii zadzwoń lub zapytaj obsługę <b>przed zamówieniem</b>. Szef kuchni poda informacje o aktualnej partii produktów.</div>
 
 <details class="card flt" id="flt">
   <summary>🔎 Sprawdź, co możesz zjeść</summary>
@@ -93,8 +93,15 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
 <article class="it" data-has="" data-may=""><h3>Frytki</h3><p class="comp">Chrupiące frytki</p><p class="als"><span class="al none">brak alergenów</span></p><p class="note">Smażone w oleju. Zapytaj obsługę o kontakt krzyżowy.</p><p class="flag" hidden></p></article>
 </div>
 
-<h2><span class="sec">Sekcja 2</span> Produkty od dostawcy</h2>
-<p class="muted">Wykaz z faktur dostawcy (Bidfood), uproszczony. „Może zawierać” oznacza, że zależy to od producenta lub partii.</p>
+<section id="swSection" style="display:none">
+<h2><span class="sec">Menu</span> Pizze swojskie</h2>
+<p class="muted">Osobne menu z naszymi pizzami po swojsku. Lista uzupełnia się sama, gdy dodamy nową pozycję.</p>
+<div class="grid" id="swList"></div>
+</section>
+<p class="muted" id="dynErr" style="display:none">Nie udało się wczytać pozycji dodanych niedawno do menu. Zapytaj obsługę o ich alergeny: 668 862 396.</p>
+
+<h2><span class="sec">Sekcja 2</span> Użyte produkty</h2>
+<p class="muted">Uproszczony wykaz produktów używanych w kuchni. „Może zawierać” oznacza, że zależy to od producenta lub partii.</p>
 <table id="prodList"><thead><tr><th>Produkt</th><th>Alergeny</th></tr></thead><tbody>
 <tr data-has="1" data-may=""><td><b>Mąka pszenna Pizzeria Blu typ 00, 25 kg</b><br><span class="br">Caputo 1924</span><br><span class="note">Ciasto pizzy, 24 h dojrzewania.</span></td><td><span class="al" title="Gluten (1)">Gluten <i>1</i></span></td></tr>
 <tr data-has="1" data-may=""><td><b>Semolina rimacinata drobnoziarnista, 5 kg</b><br><span class="br">Mininni</span><br><span class="note">Do formowania ciasta.</span></td><td><span class="al" title="Gluten (1)">Gluten <i>1</i></span></td></tr>
@@ -109,6 +116,7 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
 <tr data-has="" data-may="7"><td><b>Prosciutto Cotto Scelto b/k, ok. 3 kg</b><br><span class="br">Sant&#x27;Orso</span></td><td><span class="al may" title="Laktoza (7)">Laktoza <i>7</i></span></td></tr>
 <tr data-has="" data-may="7,6,10"><td><b>Salami Napoli Dolce, ok. 1,6 kg</b><br><span class="br">San Carlo</span><br><span class="note">Zależnie od partii.</span></td><td><span class="al may" title="Laktoza (7)">Laktoza <i>7</i></span><span class="al may" title="Soja (6)">Soja <i>6</i></span><span class="al may" title="Gorczyca (10)">Gorczyca <i>10</i></span></td></tr>
 <tr data-has="" data-may=""><td><b>Nduja di Spilinga, wiaderko 800 g</b><br><span class="br">Livasi</span><br><span class="note">Alergeny podamy po sprawdzeniu etykiety. Zapytaj obsługę.</span></td><td><span class="al unk">do potwierdzenia</span></td></tr>
+<tr data-has="2" data-may=""><td><b>Krewetka 31/40 surowa obrana bez ogona, 0,75 kg</b><br><span class="br">Sea Story</span><br><span class="note">Do pizzy Gamberetti.</span></td><td><span class="al" title="Skorupiaki (2)">Skorupiaki <i>2</i></span></td></tr>
 <tr data-has="" data-may=""><td><b>Czosnek obrany, 1 kg</b><br><span class="br">Warzywo świeże (Hiszpania)</span></td><td><span class="al none">brak alergenów</span></td></tr>
 <tr data-has="" data-may=""><td><b>Rukola myta, 300 g</b><br><span class="br">Horeca Fresh (Polska)</span></td><td><span class="al none">brak alergenów</span></td></tr>
 <tr data-has="" data-may=""><td><b>Frytki cienkie 7 mm, 2,5 kg</b><br><span class="br">Farm Frites</span><br><span class="note">Sprawdzamy etykietę partii.</span></td><td><span class="al none">brak alergenów</span></td></tr>
@@ -122,29 +130,28 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
 </tbody></table>
 
 <h2><span class="sec">Sekcja 4</span> Produkty spoza stałego menu</h2>
-<p class="muted">Pojawiają się na fakturach, ale nie ma ich w stałej ofercie.</p>
+<p class="muted">Mamy je czasem w kuchni, ale nie ma ich w stałym menu.</p>
 <table class="prod"><thead><tr><th>Produkt</th><th>Alergeny</th></tr></thead><tbody>
 <tr data-has="" data-may=""><td><b>Stripsy z kurczaka, mrożone, 1 kg</b><br><span class="br">Eat Meat</span><br><span class="note">Alergeny podamy po sprawdzeniu etykiety. Zapytaj obsługę.</span></td><td><span class="al unk">do potwierdzenia</span></td></tr>
 <tr data-has="" data-may=""><td><b>Kebab z piersi kurczaka pieczony krojony, mrożony, 2 kg</b><br><span class="br">Al Safar</span><br><span class="note">Alergeny podamy po sprawdzeniu etykiety. Zapytaj obsługę.</span></td><td><span class="al unk">do potwierdzenia</span></td></tr>
-<tr data-has="2" data-may=""><td><b>Krewetka 31/40 surowa obrana bez ogona, 0,75 kg</b><br><span class="br">Sea Story</span><br><span class="note">Krewetki usunięte z oferty. Na kuchni mogą pojawić się kontakty krzyżowe.</span></td><td><span class="al" title="Skorupiaki (2)">Skorupiaki <i>2</i></span></td></tr>
 </tbody></table>
 
 <h2>Legenda 14 alergenów wg UE 1169/2011</h2>
 <ul class="legend"><li><b>1</b> Gluten</li><li><b>2</b> Skorupiaki</li><li><b>3</b> Jaja</li><li><b>4</b> Ryby</li><li><b>5</b> Orzeszki ziemne</li><li><b>6</b> Soja</li><li><b>7</b> Laktoza</li><li><b>8</b> Orzechy</li><li><b>9</b> Seler</li><li><b>10</b> Gorczyca</li><li><b>11</b> Sezam</li><li><b>12</b> Dwutlenek siarki</li><li><b>13</b> Łubin</li><li><b>14</b> Mięczaki</li></ul>
 
 <footer>
-<p>Informacje pochodzą z etykiet i opisów dostawców i mogą się zmienić, gdy zmienimy producenta lub partię. W razie wątpliwości dzwoń: <a href="tel:668862396">668 862 396</a>.</p>
+<p>Informacje pochodzą z etykiet i opisów producentów i mogą się zmienić, gdy zmienimy produkt lub partię. W razie wątpliwości dzwoń: <a href="tel:668862396">668 862 396</a>.</p>
 <p class="noprint"><a href="/">Strona główna</a> · <a href="polityka-prywatnosci.html">Polityka prywatności</a> · <a href="regulamin.html">Regulamin</a></p>
 </footer>
 </main>
 <script>
 (function(){
   var AL={1:"Gluten",2:"Skorupiaki",3:"Jaja",4:"Ryby",5:"Orzeszki ziemne",6:"Soja",7:"Laktoza",8:"Orzechy",9:"Seler",10:"Gorczyca",11:"Sezam",12:"Dwutlenek siarki",13:"Łubin",14:"Mięczaki"};
-  var items=[].slice.call(document.querySelectorAll(".it, #prodList tr[data-has], table.prod tr[data-has]"));
   var boxes=[].slice.call(document.querySelectorAll("#flt input"));
   function list(s){return s?s.split(",").filter(Boolean).map(Number):[];}
   function names(a){return a.map(function(n){return AL[n]+" ("+n+")";}).join(", ");}
   function run(){
+    var items=[].slice.call(document.querySelectorAll(".it, #prodList tr[data-has], table.prod tr[data-has]"));
     var sel=boxes.filter(function(b){return b.checked;}).map(function(b){return Number(b.value);});
     items.forEach(function(el){
       var isRow=el.tagName==="TR";
@@ -162,6 +169,48 @@ footer{margin-top:30px;font-size:13px;color:var(--muted)}
     });
   }
   boxes.forEach(function(b){b.addEventListener("change",run);});
+  window.alRescan=run;
 })();
+</script>
+<script type="module">
+/* Pozycje dodane w panelu admina czytamy z bazy (ustawienia strony są publiczne do odczytu), więc karta uzupełnia się sama. */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const cfg = { apiKey: "AIzaSyDoqjW1vcVdcDh_zEhrI3s6jLxINedh8G0", authDomain: "wloskarobota-4c044.firebaseapp.com", projectId: "wloskarobota-4c044", storageBucket: "wloskarobota-4c044.firebasestorage.app", messagingSenderId: "304699522128", appId: "1:304699522128:web:eb35d88706ef3a6f6a6555" };
+const AL = {1:"Gluten",2:"Skorupiaki",3:"Jaja",4:"Ryby",5:"Orzeszki ziemne",6:"Soja",7:"Laktoza",8:"Orzechy",9:"Seler",10:"Gorczyca",11:"Sezam",12:"Dwutlenek siarki",13:"Łubin",14:"Mięczaki"};
+const CATS = ["klasyczne","miesne","vege","swojskie","sosy","makarony","dodatki"];
+const list = (v) => [...new Set((Array.isArray(v) ? v : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 14))].sort((a, b) => a - b);
+function chip(n, may) { const s = document.createElement("span"); s.className = "al" + (may ? " may" : ""); s.append(AL[n] + " "); const i = document.createElement("i"); i.textContent = n; s.append(i); return s; }
+function card(p) {
+  const art = document.createElement("article"); art.className = "it";
+  const has = p.alok ? list(p.al) : [], may = p.alok ? list(p.alm).filter((n) => !has.includes(n)) : [];
+  art.dataset.has = has.join(","); art.dataset.may = may.join(",");
+  const h = document.createElement("h3"); h.textContent = p.name.replace(/^\s*\d+\.\s*/, ""); art.append(h);
+  if (p.desc) { const c = document.createElement("p"); c.className = "comp"; c.textContent = p.desc; art.append(c); }
+  const als = document.createElement("p"); als.className = "als";
+  if (!p.alok) { const u = document.createElement("span"); u.className = "al unk"; u.textContent = "do potwierdzenia"; als.append(u); }
+  else if (!has.length && !may.length) { const u = document.createElement("span"); u.className = "al none"; u.textContent = "brak alergenów"; als.append(u); }
+  else { has.forEach((n) => als.append(chip(n, false))); may.forEach((n) => als.append(chip(n, true))); }
+  art.append(als);
+  if (!p.alok) { const n = document.createElement("p"); n.className = "note"; n.textContent = "Alergeny tej pozycji są w trakcie uzupełniania. Zapytaj obsługę."; art.append(n); }
+  const f = document.createElement("p"); f.className = "flag"; f.hidden = true; art.append(f);
+  return art;
+}
+try {
+  const db = getFirestore(initializeApp(cfg));
+  const snap = await getDoc(doc(db, "site", "config"));
+  const prods = snap.exists() && Array.isArray(snap.data().products) ? snap.data().products : [];
+  const seen = new Set([...document.querySelectorAll("#menuList .it h3")].map((e) => e.textContent.trim().toLowerCase()));
+  let sw = 0;
+  prods.filter((p) => p && typeof p.name === "string" && p.name.trim() && typeof p.price === "string" && p.price.trim()).slice(0, 40).forEach((p) => {
+    const k = p.name.replace(/^\s*\d+\.\s*/, "").trim().toLowerCase();
+    if (seen.has(k)) return; seen.add(k);
+    const el = card(p);
+    if (p.cat === "swojskie") { document.getElementById("swList").append(el); sw++; }
+    else document.getElementById("menuList").append(el);
+  });
+  if (sw) document.getElementById("swSection").style.display = "";
+  if (window.alRescan) window.alRescan();
+} catch (e) { document.getElementById("dynErr").style.display = ""; }
 </script>
 </body></html>
