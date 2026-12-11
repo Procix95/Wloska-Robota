@@ -474,12 +474,14 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
     var v = document.getElementById('heroVideo'), c = navigator.connection || {};
     var slabo = c.saveData || /(^|-)2g$/.test(c.effectiveType || '');
     var ruch = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var mob = window.matchMedia && matchMedia('(max-width: 800px)').matches;
+    var mq = function (q) { return !!(window.matchMedia && matchMedia(q).matches); };   // sprawdzane przy każdym wywołaniu (obrót telefonu)
     // Które wideo: domyślne nowe (osobny plik na telefon), „old” = poprzednie, albo własny plik/link wpisany w panelu
     window.WR_HERO_SRC = function (s) {
       if (s === 'old') return 'video/C0024.mp4?v=2';
       if (s && (/^https:\/\/\S{4,290}$/.test(s) || /^video\/[\w.\-\/]{1,100}\.(mp4|webm)$/i.test(s))) return s;
-      return mob ? 'video/hero-m.mp4?v=5' : 'video/hero-d.mp4?v=5';
+      // telefon w pionie: osobne wideo pionowe 9:16; telefon poziomo / mały ekran: wersja mobilna 16:9; reszta: duże
+      if (mq('(max-width: 800px) and (orientation: portrait)')) return 'video/hero-p.mp4?v=1';
+      return mq('(max-width: 800px)') ? 'video/hero-m.mp4?v=5' : 'video/hero-d.mp4?v=5';
     };
     if (v && (slabo || ruch)) { v.dataset.lite = '1'; v.removeAttribute('autoplay'); v.preload = 'none'; v.load(); }
     else if (v) { v.dataset.src = WR_HERO_SRC(''); v.innerHTML = '<source src="' + v.dataset.src + '">'; v.load(); }
@@ -1932,7 +1934,7 @@ fadeEls.forEach(el => observer.observe(el));
   btns.forEach(function (b) { b.addEventListener("click", install); });
 })();
 </script>
-<script type="module" src="/aplikacja.js?v=26"></script>
+<script type="module" src="/aplikacja.js?v=27"></script>
 <script type="module" src="/straz.js?v=7"></script>
 <!-- ===== RABAT: KONIEC ===== -->
 
