@@ -210,9 +210,9 @@
   /* ---------- muzyka świąteczna ----------
      Gra przez cały okres motywu świątecznego "mikolaj" (automatycznie 1.12–26.12 albo wybrany ręcznie w panelu admina).
      Gdy motyw zmieni się na inny (Sylwester itd.) albo zniknie – muzyka się zatrzymuje.
-     Celowo bez żadnego przycisku wyciszania/pauzy. Utwór startuje od 4:00 oryginału (plik już tak przycięty),
+     Celowo bez żadnego przycisku wyciszania/pauzy. Utwór: Bad Word Dad – Bitches Ain't Shit (Christmas Edition), cały plik od 0:00,
      zapętlony; przy przechodzeniu między podstronami wznawia od miejsca, w którym skończył. */
-  var XM_SRC = "/audio/swieta.mp3?v=1", XM_KEY = "wr_xmas_pos", XM_VOL = 0.45;
+  var XM_SRC = "/audio/swieta.mp3?v=2", XM_KEY = "wr_xmas_pos", XM_VOL = 0.45;
   var xmAudio = null, xmWant = false, xmGestureOn = false, xmSaveT = 0;
   function xmSavePos() {
     if (!xmAudio) return;
