@@ -2240,6 +2240,8 @@ function applyHeroVideo() {
   if (vid.hasAttribute("autoplay")) { try { const p = vid.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
   updateHeroSound();
 }
+/* obrót telefonu (pion ↔ poziom): podmień wideo na pasujące (pionowe 9:16 w pionie) */
+{ const mqp = window.matchMedia && matchMedia("(max-width: 800px) and (orientation: portrait)"); if (mqp && mqp.addEventListener) mqp.addEventListener("change", () => { try { applyHeroVideo(); } catch (_) {} }); }
 /* dźwięk wideo: próbujemy włączyć go od razu po wejściu; gdy przeglądarka nie pozwala (wymaga kliknięcia),
    wideo gra wyciszone, a dźwięk włącza się przy pierwszym dotknięciu/kliknięciu. Po pierwszej pętli filmu dźwięk sam się wycisza. */
 let heroSndTried = false, heroLoops = 0, heroLastT = 0, heroGestureOn = false;
