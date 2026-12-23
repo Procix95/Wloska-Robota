@@ -285,6 +285,15 @@ body.dark .mobile-toggle {color: var(--light);}
 .opening-timer {margin-top: 3rem; background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); padding: 1.5rem 2rem; border-radius: 20px; display: inline-block; animation: fadeInUp 1s ease 0.6s both;}
 .timer-text {font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem;}
 .timer-countdown {font-size: 2rem; font-weight: 800; font-family: 'Playfair Display', serif;}
+/* zamknięte dni (panel: Strona → Zamknięte dni): wyraźny, czerwony licznik + żółta zapowiedź przyszłego zamknięcia */
+.opening-timer.closure {background: rgba(153,27,27,.74); border: 2px solid rgba(254,202,202,.85); box-shadow: 0 0 0 5px rgba(239,68,68,.28), 0 14px 40px rgba(0,0,0,.4); max-width: 100%; overflow-wrap: anywhere; animation: fadeInUp 1s ease .6s both, closurePulse 2.6s ease-in-out 1.7s infinite;}
+.opening-timer.closure .timer-text {font-size: 1.35rem; font-weight: 800;}
+.timer-closure {margin-top: .9rem; padding: .75rem 1.1rem; border-radius: 14px; background: rgba(0,0,0,.3); font-weight: 600; font-size: 1.05rem; line-height: 1.45;}
+.timer-closure[hidden] {display: none;}
+.timer-closure small {display: block; font-weight: 500; font-size: .9rem; opacity: .92; margin-top: 2px;}
+.timer-closure.warn {background: #fde68a; color: #78350f; box-shadow: 0 4px 18px rgba(0,0,0,.25);}
+@keyframes closurePulse {0%, 100% {box-shadow: 0 0 0 5px rgba(239,68,68,.28), 0 14px 40px rgba(0,0,0,.4);} 50% {box-shadow: 0 0 0 11px rgba(239,68,68,.10), 0 14px 40px rgba(0,0,0,.4);}}
+@media (prefers-reduced-motion: reduce) {.opening-timer.closure {animation: fadeInUp 1s ease .6s both;}}
 @keyframes fadeInUp {from {opacity: 0; transform: translateY(30px);} to {opacity: 1; transform: translateY(0);}}
 .about {background: var(--light);}
 body.dark .about {background: var(--dark-bg);}
@@ -502,6 +511,7 @@ body.dark .rev-card{background:var(--dark-card);box-shadow:0 5px 20px rgba(0,0,0
       <div class="opening-timer">
         <div class="timer-text" id="timerText">Sprawdzam godziny otwarcia...</div>
         <div class="timer-countdown" id="timerCountdown"></div>
+        <div class="timer-closure" id="timerClosure" hidden></div>
       </div>
     </div>
   </div>
@@ -1013,12 +1023,42 @@ function plHolidays(y) {
 }
 window.plHolidays = plHolidays;
 window.PL_HOL_KEYS = PL_HOL_KEYS;
+const isoDate = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const parseIso = (s) => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+const escH = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isIso = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+function fmtShort(d) { const y = d.getFullYear() !== new Date().getFullYear() ? '.' + d.getFullYear() : ''; return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + y; }
 function hoursNow() {
   const x = window.WR_HOURS;
-  const on = x && Array.isArray(x.hol) ? x.hol : PL_HOL_KEYS, names = {}, closed = dniZamkniete.concat(x && x.closed ? x.closed : []);
+  const on = x && Array.isArray(x.hol) ? x.hol : PL_HOL_KEYS, names = {}, custom = {}, closed = dniZamkniete.concat(x && x.closed ? x.closed : []);
+  closed.forEach((d) => { custom[d] = 1; });
+  // zamknięte dni z panelu (Strona → Zamknięte dni): zakresy od–do i pojedyncze dni, każdy z opcjonalnym powodem
+  ((x && x.off) || []).forEach((e) => {
+    if (!e || !isIso(e.f)) return;
+    const a = parseIso(e.f), b = isIso(e.t) ? parseIso(e.t) : a;
+    for (let d = new Date(a), n = 0; d <= b && n < 400; d.setDate(d.getDate() + 1), n++) { const k = isoDate(d); closed.push(k); custom[k] = 1; if (e.n && !names[k]) names[k] = e.n; }
+  });
   const y0 = new Date().getFullYear();
-  [y0, y0 + 1, y0 + 2].forEach((y) => plHolidays(y).forEach((hd) => { if (on.includes(hd.key)) { closed.push(hd.date); names[hd.date] = hd.name; } }));
-  return { days: x && x.days ? x.days : window.WR_DEF_HOURS, closed, names };
+  [y0, y0 + 1, y0 + 2].forEach((y) => plHolidays(y).forEach((hd) => { if (on.includes(hd.key)) { closed.push(hd.date); if (!names[hd.date]) names[hd.date] = hd.name; } }));
+  return { days: x && x.days ? x.days : window.WR_DEF_HOURS, closed, names, custom };
+}
+// Ciągi kolejnych dni zamkniętych w oknie [od, od+horizon]: [{from, to, notes[], custom}]
+function closedRuns(H, from, horizon) {
+  const set = new Set(H.closed), runs = [];
+  let cur = null;
+  for (let i = 0; i <= horizon; i++) {
+    const d = new Date(from); d.setDate(d.getDate() + i);
+    const k = isoDate(d);
+    if (set.has(k)) {
+      if (!cur) { cur = { from: d, to: d, notes: [], cnotes: [], custom: false }; runs.push(cur); }
+      cur.to = d;
+      if (H.custom[k]) cur.custom = true;
+      const nm = H.names[k];
+      if (nm && !cur.notes.includes(nm)) cur.notes.push(nm);
+      if (nm && H.custom[k] && !cur.cnotes.includes(nm)) cur.cnotes.push(nm);
+    } else cur = null;
+  }
+  return runs;
 }
 function fmtMin(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
 function renderHoursText() {
@@ -1032,7 +1072,7 @@ function renderHoursText() {
   });
   const lines = groups.map((g) => (g.from === g.to ? names[g.from] : names[g.from] + '-' + names[g.to]) + ': ' + fmtMin(g.o) + ' - ' + fmtMin(g.c));
   const t0 = new Date(); t0.setHours(0, 0, 0, 0);
-  const soon = H.closed.map((s) => s.split('-')).map((p) => new Date(+p[0], +p[1] - 1, +p[2])).filter((d) => d >= t0 && d - t0 < 31 * 864e5).sort((a, b) => a - b).map((d) => { const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); return d.getDate() + '.' + String(d.getMonth() + 1).padStart(2, '0') + (H.names[k] ? ' (' + H.names[k] + ')' : ''); });
+  const soon = closedRuns(H, t0, 31).map((r) => (isoDate(r.from) === isoDate(r.to) ? fmtShort(r.from) : fmtShort(r.from) + '–' + fmtShort(r.to)) + (r.notes.length ? ' (' + escH(r.notes.join(', ')) + ')' : ''));
   const box = document.getElementById('hoursList');
   if (box) box.innerHTML = (lines.length ? lines.map((l) => '<p>' + l + '</p>').join('') : '<p>Obecnie nieczynne</p>') + (soon.length ? '<p class="hours-off">Wolne: ' + soon.join(', ') + '</p>' : '');
   const f = document.getElementById('footHours');
@@ -1056,6 +1096,31 @@ function updateTimer() {
   const timerCountdown = document.getElementById('timerCountdown');
   const timerSubtext = document.getElementById('timerSubtext');
   if (timerSubtext) timerSubtext.textContent = '';
+  const timerBox = timerText.closest('.opening-timer');
+  const timerClosure = document.getElementById('timerClosure');
+  if (timerBox) timerBox.classList.remove('closure');
+  if (timerClosure) { timerClosure.hidden = true; timerClosure.classList.remove('warn'); timerClosure.textContent = ''; }
+  // dodatkowa informacja pod licznikiem: [tekst, drobny podpis]
+  function pokazInfo(txt, sub, warn) {
+    if (!timerClosure) return;
+    timerClosure.textContent = '';
+    const b = document.createElement('b'); b.textContent = txt; timerClosure.appendChild(b);
+    if (sub) { const sm = document.createElement('small'); sm.textContent = sub; timerClosure.appendChild(sm); }
+    timerClosure.classList.toggle('warn', !!warn);
+    timerClosure.hidden = false;
+  }
+  // Zamknięte dni (panel + święta): trwające zamknięcie i najbliższa zapowiedź (tylko ustawione w panelu)
+  const dzis0 = new Date(now); dzis0.setHours(0, 0, 0, 0);
+  const runs = closedRuns(H, dzis0, 420);
+  const trwa = runs.length && isoDate(runs[0].from) === isoDate(dzis0) ? runs[0] : null;
+  const powodDzis = H.names[isoDate(dzis0)] || '';
+  const zapowiedz = trwa ? null : runs.find((r) => r.custom && r.from > dzis0 && (r.from - dzis0) / 864e5 <= 45) || null;
+  function zapowiedzTekst(r) {
+    const dniDo = Math.round((r.from - dzis0) / 864e5), jeden = isoDate(r.from) === isoDate(r.to);
+    const kiedy = dniDo === 1 ? 'Jutro' : r.from.toLocaleDateString('pl-PL', { weekday: 'long' }) + ' ' + fmtShort(r.from);
+    const txt = jeden ? '📅 ' + kiedy + ' pizzeria nieczynna' : '📅 Zamknięte od ' + fmtShort(r.from) + ' do ' + fmtShort(r.to) + ' włącznie';
+    return [txt, r.cnotes.length ? r.cnotes.join(' · ') : ''];
+  }
  
   // Pomocnicza funkcja: czy dana data (jako obiekt Date) jest w liście dni zamkniętych
   function jestZamknieteDnia(dataObj) {
@@ -1076,6 +1141,7 @@ function updateTimer() {
     const m = remaining % 60;
     timerText.textContent = '🟢 Teraz otwarte! Zamykamy za:';
     timerCountdown.textContent = `${h}h ${m}min`;
+    if (zapowiedz) { const z = zapowiedzTekst(zapowiedz); pokazInfo(z[0], z[1], true); }
     return;
   }
  
@@ -1097,7 +1163,15 @@ function updateTimer() {
     } while (!nastepneGodziny && dniDoOtwarcia < 400);
   }
  
-  if (!nastepneGodziny) { timerText.textContent = '🔴 Aktualnie zamknięte.'; timerCountdown.textContent = ''; return; }
+  if (!nastepneGodziny) {
+    if (trwa) {
+      if (timerBox) timerBox.classList.add('closure');
+      timerText.textContent = '🚫 Pizzeria zamknięta' + (powodDzis ? ' — ' + powodDzis : '');
+      timerCountdown.textContent = isoDate(trwa.from) === isoDate(trwa.to) ? 'Dziś nieczynne' : 'Nieczynne do ' + fmtShort(trwa.to) + ' włącznie';
+      return;
+    }
+    timerText.textContent = '🔴 Aktualnie zamknięte.'; timerCountdown.textContent = ''; return;
+  }
   const minutesToOpen = dniDoOtwarcia * 24 * 60 + nastepneGodziny.open - totalMinutes;
   const dni = Math.floor(minutesToOpen / (24 * 60));
   const h = Math.floor((minutesToOpen % (24 * 60)) / 60);
@@ -1105,7 +1179,17 @@ function updateTimer() {
   const odliczanie = dni > 0 ? `${dni}d ${h}h ${m}min` : `${h}h ${m}min`;
   const godzinaOtwarcia = fmtMin(nastepneGodziny.open);
  
+  if (trwa) {
+    // dziś obowiązuje zamknięcie (dni z panelu lub święto): wyraźny czerwony licznik + kiedy wracamy
+    if (timerBox) timerBox.classList.add('closure');
+    timerText.textContent = '🚫 Pizzeria zamknięta' + (powodDzis ? ' — ' + powodDzis : '');
+    timerCountdown.textContent = isoDate(trwa.from) === isoDate(trwa.to) ? 'Dziś nieczynne' : 'Nieczynne do ' + fmtShort(trwa.to) + ' włącznie';
+    const dn = dataSzukana.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
+    pokazInfo('✅ Otwieramy ponownie: ' + dn + ' o ' + godzinaOtwarcia, 'za ' + odliczanie);
+    return;
+  }
   timerText.textContent = '🔴 Aktualnie zamknięte.';
+  if (zapowiedz) { const z = zapowiedzTekst(zapowiedz); pokazInfo(z[0], z[1], true); }
  
   if (dniDoOtwarcia === 0) {
     timerCountdown.textContent = `Otwieramy za: ${odliczanie}`;
@@ -1700,13 +1784,23 @@ fadeEls.forEach(el => observer.observe(el));
           <h4 class="rb-hsec"><span>Godziny otwarcia</span><button type="button" class="rb-btn small rb-sec-save">💾 Zapisz</button></h4>
           <div class="rb-meta" style="margin:-4px 0 6px">Godziny pokazują się na stronie (sekcja Kontakt, stopka) i w odliczaniu „otwarte / zamknięte” na górze. Odznacz dzień, w którym nie pracujecie. Dni wolne (urlop, święto) dodajesz niżej, a miną same.</div>
           <div id="rb-hrs-rows"></div>
-          <label for="rb-hrs-date" style="margin-top:10px">Dzień wolny (urlop, święto)</label>
-          <div class="rb-adm-row"><div><input type="date" id="rb-hrs-date" style="width:170px"></div><div><button type="button" class="rb-btn secondary small" id="rb-hrs-add">+ Dodaj dzień wolny</button></div></div>
-          <div id="rb-hrs-closed"></div>
+          <div class="rb-meta" style="margin-top:8px">Urlop, remont i inne dni wolne ustawisz niżej w sekcji <b>Zamknięte dni</b>.</div>
           <label style="margin-top:12px">Polskie święta ustawowo wolne od pracy</label>
           <div class="rb-meta">Zaznaczone święta strona traktuje jak dzień zamknięty (odliczanie pokaże, kiedy otwieracie następnym razem, a w sekcji Kontakt pojawi się informacja „Wolne”). Odznacz święto, w które pracujecie. Daty (także ruchome, jak Wielkanoc czy Boże Ciało) liczą się same na każdy rok.</div>
           <div class="rb-actions" style="margin:4px 0"><button type="button" class="rb-btn secondary small" id="rb-hrs-hol-all">Zaznacz wszystkie</button><button type="button" class="rb-btn secondary small" id="rb-hrs-hol-none">Odznacz wszystkie</button></div>
           <div id="rb-hrs-hol"></div>
+
+          <h4 class="rb-hsec"><span>Zamknięte dni</span><button type="button" class="rb-btn small rb-sec-save">💾 Zapisz</button></h4>
+          <div class="rb-meta" style="margin:-4px 0 6px">Ustaw, kiedy pizzeria jest zamknięta (urlop, remont, przerwa świąteczna). Dodaj zakres dat (od – do) albo pojedynczy dzień (zostaw „Do” puste). Na stronie licznik godzin otwarcia zrobi się czerwony i pokaże „Pizzeria zamknięta do …” oraz kiedy otwieracie ponownie. Do 45 dni wcześniej klienci zobaczą pod licznikiem żółtą zapowiedź zamknięcia. Pamiętaj o 💾 Zapisz.</div>
+          <div class="rb-adm-row">
+            <div><label for="rb-off-from">Od</label><input type="date" id="rb-off-from" style="width:170px"></div>
+            <div><label for="rb-off-to">Do (puste = jeden dzień)</label><input type="date" id="rb-off-to" style="width:170px"></div>
+          </div>
+          <label for="rb-off-note">Powód widoczny na stronie (opcjonalnie)</label>
+          <input id="rb-off-note" type="text" maxlength="60" placeholder="np. Urlop, Remont, Przerwa świąteczna">
+          <div class="rb-actions" style="margin:8px 0"><button type="button" class="rb-btn secondary small" id="rb-off-add">+ Dodaj zamknięcie</button></div>
+          <div class="rb-msg" id="rb-off-msg"></div>
+          <div id="rb-off-list"></div>
 
           <h4 class="rb-hsec"><span>Głosowanie klientów</span><button type="button" class="rb-btn small rb-sec-save">💾 Zapisz</button></h4>
           <div class="rb-meta" style="margin:-4px 0 6px">Zadaj klientom pytanie (np. „Jaką pizzę dodać do menu?”). Zalogowani klienci głosują w swoim koncie, każdy jeden raz. Wyniki widzisz tylko Ty, dopóki ich nie opublikujesz przyciskiem „Zamknij i opublikuj wyniki”.</div>
@@ -1934,7 +2028,7 @@ fadeEls.forEach(el => observer.observe(el));
   btns.forEach(function (b) { b.addEventListener("click", install); });
 })();
 </script>
-<script type="module" src="/aplikacja.js?v=27"></script>
+<script type="module" src="/aplikacja.js?v=28"></script>
 <script type="module" src="/straz.js?v=7"></script>
 <!-- ===== RABAT: KONIEC ===== -->
 

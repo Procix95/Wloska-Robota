@@ -3588,13 +3588,28 @@ function validHours(h) {
   const days = h.days.map((d) => (d && Number.isInteger(d.o) && Number.isInteger(d.c) && d.o >= 0 && d.c <= 1440 && d.o < d.c ? { o: d.o, c: d.c } : null));
   const closed = Array.isArray(h.closed) ? h.closed.filter((s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s)).slice(0, 80) : [];
   const hol = Array.isArray(h.hol) ? h.hol.filter((k) => window.PL_HOL_KEYS.includes(k)) : window.PL_HOL_KEYS.slice();
-  return { days, closed, hol };
+  const off = Array.isArray(h.off) ? h.off.map(cleanOff).filter(Boolean).slice(0, OFF_MAX) : [];
+  return { days, closed, off, hol };
 }
-let hrsClosed = [];
-function hrsClosedHtml() {
-  $("rb-hrs-closed").innerHTML = hrsClosed.length
-    ? hrsClosed.map((d, i) => `<span class="rb-poll-chip">${esc(d.split("-").reverse().join("."))} <a href="#" data-hrs-del="${i}" aria-label="Usuń">✕</a></span>`).join(" ")
-    : '<div class="rb-meta">Brak dni wolnych.</div>';
+/* zamknięte dni: [{f:"RRRR-MM-DD", t:"RRRR-MM-DD", n:"powód"}] – zakres od–do (pojedynczy dzień: f = t) */
+const OFF_MAX = 60, OFF_MAX_DAYS = 400;
+const isoOk = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + "T12:00:00"));
+function cleanOff(e) {
+  if (!e || !isoOk(e.f)) return null;
+  const t = isoOk(e.t) && e.t >= e.f ? e.t : e.f;
+  return { f: e.f, t, n: String(e.n || "").replace(/[<>]/g, "").trim().slice(0, 60) };
+}
+const offDate = (iso) => iso.split("-").reverse().join(".");
+const offDays = (e) => Math.round((new Date(e.t + "T12:00:00") - new Date(e.f + "T12:00:00")) / 864e5) + 1;
+let hrsOff = [];
+function hrsOffHtml() {
+  $("rb-off-list").innerHTML = hrsOff.length
+    ? hrsOff.map((e, i) => {
+      const n = offDays(e), one = n === 1;
+      const when = one ? new Date(e.f + "T12:00:00").toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : offDate(e.f) + " – " + offDate(e.t) + " (" + n + " dni)";
+      return `<div class="rb-poll-chip" style="display:block;margin:6px 0"><b>${esc(when)}</b>${e.n ? " · " + esc(e.n) : ""} <a href="#" data-off-del="${i}" aria-label="Usuń">✕ usuń</a></div>`;
+    }).join("")
+    : '<div class="rb-meta">Brak zamkniętych dni.</div>';
 }
 function fillHoursForm() {
   const h = siteCfg.hours || { days: window.WR_DEF_HOURS, closed: [] };
@@ -3608,9 +3623,13 @@ function fillHoursForm() {
     const hd = [y0, y0 + 1].map((y) => window.plHolidays(y).find((x) => x.key === k)).find((x) => x && x.dt >= t) || window.plHolidays(y0 + 1).find((x) => x.key === k) || window.plHolidays(y0).find((x) => x.key === k);
     return `<label class="rb-check"><input type="checkbox" class="rb-hrs-hol" data-k="${k}"${on.includes(k) ? " checked" : ""}> ${esc(hd.name)} <span class="rb-meta">— ${hd.dt.toLocaleDateString("pl-PL", { weekday: "short", day: "numeric", month: "long", year: "numeric" })}</span></label>`;
   }).join("");
-  const keep = (s) => { const p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]) >= t; };
-  hrsClosed = (h.closed || []).filter(keep).sort();
-  hrsClosedHtml();
+  // dawne pojedyncze „dni wolne” (h.closed) trafiają na wspólną listę zamkniętych dni; minione zakresy znikają
+  const today = new Date(t.getTime() - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const seen = new Set();
+  hrsOff = (h.off || []).concat((h.closed || []).map((d) => ({ f: d, t: d, n: "" }))).map(cleanOff).filter((e) => e && e.t >= today)
+    .filter((e) => { const k = e.f + "|" + e.t + "|" + e.n; if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((x, y) => (x.f < y.f ? -1 : x.f > y.f ? 1 : 0)).slice(0, OFF_MAX);
+  hrsOffHtml(); setMsg($("rb-off-msg"), "");
 }
 function collectHours() {
   const days = [0, 1, 2, 3, 4, 5, 6].map(() => null);
@@ -3620,20 +3639,30 @@ function collectHours() {
     if (!(o >= 0 && c > o)) return { bad: n + ": godzina otwarcia musi być wcześniejsza niż zamknięcia." };
     days[d] = { o, c };
   }
-  return { hours: { days, closed: hrsClosed.slice(), hol: [...document.querySelectorAll(".rb-hrs-hol:checked")].map((c) => c.dataset.k) } };
+  return { hours: { days, closed: [], off: hrsOff.slice(), hol: [...document.querySelectorAll(".rb-hrs-hol:checked")].map((c) => c.dataset.k) } };
 }
 $("rb-hrs-hol-all").addEventListener("click", () => document.querySelectorAll(".rb-hrs-hol").forEach((c) => { c.checked = true; }));
 $("rb-hrs-hol-none").addEventListener("click", () => document.querySelectorAll(".rb-hrs-hol").forEach((c) => { c.checked = false; }));
-$("rb-hrs-add").addEventListener("click", () => {
-  const v = $("rb-hrs-date").value;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
-  if (!hrsClosed.includes(v) && hrsClosed.length < 80) hrsClosed.push(v);
-  hrsClosed.sort(); $("rb-hrs-date").value = ""; hrsClosedHtml();
+$("rb-off-add").addEventListener("click", () => {
+  const f = $("rb-off-from").value, t0 = $("rb-off-to").value, msg = $("rb-off-msg");
+  if (!isoOk(f)) { setMsg(msg, "Wybierz datę „Od”.", "err"); return; }
+  const t = isoOk(t0) ? t0 : f;
+  if (t < f) { setMsg(msg, "Data „Do” nie może być wcześniejsza niż „Od”.", "err"); return; }
+  const now = new Date(), today = new Date(now.getTime() - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  if (t < today) { setMsg(msg, "Ta data już minęła.", "err"); return; }
+  const e = cleanOff({ f, t, n: $("rb-off-note").value });
+  if (offDays(e) > OFF_MAX_DAYS) { setMsg(msg, "Zakres może trwać maksymalnie " + OFF_MAX_DAYS + " dni.", "err"); return; }
+  if (hrsOff.length >= OFF_MAX) { setMsg(msg, "Maksymalnie " + OFF_MAX + " pozycji. Usuń niepotrzebne.", "err"); return; }
+  if (hrsOff.some((x) => x.f === e.f && x.t === e.t && x.n === e.n)) { setMsg(msg, "Takie zamknięcie już jest na liście.", "err"); return; }
+  hrsOff.push(e); hrsOff.sort((x, y) => (x.f < y.f ? -1 : x.f > y.f ? 1 : 0));
+  $("rb-off-from").value = ""; $("rb-off-to").value = ""; $("rb-off-note").value = "";
+  hrsOffHtml(); setMsg(msg, "Dodano. Kliknij 💾 Zapisz, żeby zmiana pojawiła się na stronie.", "ok");
 });
-$("rb-hrs-closed").addEventListener("click", (e) => {
-  const a = e.target.closest("[data-hrs-del]");
+$("rb-off-list").addEventListener("click", (e) => {
+  const a = e.target.closest("[data-off-del]");
   if (!a) return;
-  e.preventDefault(); hrsClosed.splice(Number(a.dataset.hrsDel), 1); hrsClosedHtml();
+  e.preventDefault(); hrsOff.splice(Number(a.dataset.offDel), 1); hrsOffHtml();
+  setMsg($("rb-off-msg"), "Usunięto. Kliknij 💾 Zapisz, żeby zmiana pojawiła się na stronie.", "ok");
 });
 
 /* ---------- głosowanie klientów (np. „jaką pizzę dodać do menu?”) ---------- */
@@ -5307,7 +5336,7 @@ $("rb-site-theme").addEventListener("change", showThemeNow);
   const pane = document.querySelector('#rb-admin .rb-pane[data-pane="site"]');
   if (!pane) return;
   const heads = [...pane.querySelectorAll(":scope > h4.rb-hsec")];
-  const LABELS = { "Komunikat na górze strony": "📢 Komunikat", "Akcje i specjalne dni": "🎯 Akcje", "Pizza dnia": "🍕 Pizza dnia", "Dowóz": "🚚 Dowóz", "Motyw sezonowy": "🎨 Motyw", "Zdjęcia i galeria": "🖼️ Zdjęcia", "Lojalność i polecenia": "🏅 Lojalność", "Opinie w Google": "⭐ Opinie", "Godziny otwarcia": "🕐 Godziny", "Plakat QR": "🖨 Plakat QR", "Głosowanie klientów": "🗳 Głosowanie", "Kopia zapasowa": "💾 Kopia", "Opinie z Google na stronie": "💬 Opinie klientów", "Własne produkty": "➕ Produkty", "Ceny i dostępność pozycji ze strony": "💲 Ceny" };
+  const LABELS = { "Komunikat na górze strony": "📢 Komunikat", "Akcje i specjalne dni": "🎯 Akcje", "Pizza dnia": "🍕 Pizza dnia", "Dowóz": "🚚 Dowóz", "Motyw sezonowy": "🎨 Motyw", "Zdjęcia i galeria": "🖼️ Zdjęcia", "Lojalność i polecenia": "🏅 Lojalność", "Opinie w Google": "⭐ Opinie", "Godziny otwarcia": "🕐 Godziny", "Zamknięte dni": "🚫 Zamknięte dni", "Plakat QR": "🖨 Plakat QR", "Głosowanie klientów": "🗳 Głosowanie", "Kopia zapasowa": "💾 Kopia", "Opinie z Google na stronie": "💬 Opinie klientów", "Własne produkty": "➕ Produkty", "Ceny i dostępność pozycji ze strony": "💲 Ceny" };
   const groups = heads.map((h) => {
     const g = document.createElement("div"); g.className = "rb-sub"; g.hidden = true;
     const label = LABELS[(h.querySelector("span") || h).textContent.trim()] || h.textContent.trim();
