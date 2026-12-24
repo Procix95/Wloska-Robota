@@ -3632,6 +3632,8 @@ function fillHoursForm() {
   hrsOffHtml(); setMsg($("rb-off-msg"), "");
 }
 function collectHours() {
+  const pend = addOffFromForm(true);   // wpisane w „Zamknięte dni”, ale niedodane przyciskiem → dodaj teraz
+  if (pend) return { bad: "Zamknięte dni: " + pend };
   const days = [0, 1, 2, 3, 4, 5, 6].map(() => null);
   for (const [d, n] of HRS_DAYS) {
     if (!document.querySelector(`.rb-hrs-on[data-d="${d}"]`).checked) continue;
@@ -3643,20 +3645,33 @@ function collectHours() {
 }
 $("rb-hrs-hol-all").addEventListener("click", () => document.querySelectorAll(".rb-hrs-hol").forEach((c) => { c.checked = true; }));
 $("rb-hrs-hol-none").addEventListener("click", () => document.querySelectorAll(".rb-hrs-hol").forEach((c) => { c.checked = false; }));
-$("rb-off-add").addEventListener("click", () => {
-  const f = $("rb-off-from").value, t0 = $("rb-off-to").value, msg = $("rb-off-msg");
-  if (!isoOk(f)) { setMsg(msg, "Wybierz datę „Od”.", "err"); return; }
+/* Dodaje do listy to, co wpisano w formularzu. Zwraca: null = formularz pusty, "" = dodano, tekst = błąd.
+   fromSave: wywołane przy 💾 Zapisz – wpisane, a niedodane zamknięcie nie przepada, tylko dodaje się samo. */
+function addOffFromForm(fromSave) {
+  const f = $("rb-off-from").value, t0 = $("rb-off-to").value, note = $("rb-off-note").value;
+  if (!f && !t0 && !note.trim()) return null;
+  if (!isoOk(f)) return "Wybierz datę „Od” (albo wyczyść pola zamknięcia).";
   const t = isoOk(t0) ? t0 : f;
-  if (t < f) { setMsg(msg, "Data „Do” nie może być wcześniejsza niż „Od”.", "err"); return; }
+  if (t < f) return "Data „Do” nie może być wcześniejsza niż „Od”.";
   const now = new Date(), today = new Date(now.getTime() - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-  if (t < today) { setMsg(msg, "Ta data już minęła.", "err"); return; }
-  const e = cleanOff({ f, t, n: $("rb-off-note").value });
-  if (offDays(e) > OFF_MAX_DAYS) { setMsg(msg, "Zakres może trwać maksymalnie " + OFF_MAX_DAYS + " dni.", "err"); return; }
-  if (hrsOff.length >= OFF_MAX) { setMsg(msg, "Maksymalnie " + OFF_MAX + " pozycji. Usuń niepotrzebne.", "err"); return; }
-  if (hrsOff.some((x) => x.f === e.f && x.t === e.t && x.n === e.n)) { setMsg(msg, "Takie zamknięcie już jest na liście.", "err"); return; }
-  hrsOff.push(e); hrsOff.sort((x, y) => (x.f < y.f ? -1 : x.f > y.f ? 1 : 0));
+  if (t < today) return "Ta data już minęła.";
+  const e = cleanOff({ f, t, n: note });
+  if (offDays(e) > OFF_MAX_DAYS) return "Zakres może trwać maksymalnie " + OFF_MAX_DAYS + " dni.";
+  const dup = hrsOff.some((x) => x.f === e.f && x.t === e.t && x.n === e.n);
+  if (dup && !fromSave) return "Takie zamknięcie już jest na liście.";
+  if (!dup) {
+    if (hrsOff.length >= OFF_MAX) return "Maksymalnie " + OFF_MAX + " pozycji. Usuń niepotrzebne.";
+    hrsOff.push(e); hrsOff.sort((x, y) => (x.f < y.f ? -1 : x.f > y.f ? 1 : 0));
+  }
   $("rb-off-from").value = ""; $("rb-off-to").value = ""; $("rb-off-note").value = "";
-  hrsOffHtml(); setMsg(msg, "Dodano. Kliknij 💾 Zapisz, żeby zmiana pojawiła się na stronie.", "ok");
+  hrsOffHtml();
+  return "";
+}
+$("rb-off-add").addEventListener("click", () => {
+  const r = addOffFromForm(false), msg = $("rb-off-msg");
+  if (r === null) setMsg(msg, "Wybierz datę „Od”.", "err");
+  else if (r) setMsg(msg, r, "err");
+  else setMsg(msg, "Dodano. Kliknij 💾 Zapisz, żeby zmiana pojawiła się na stronie.", "ok");
 });
 $("rb-off-list").addEventListener("click", (e) => {
   const a = e.target.closest("[data-off-del]");
