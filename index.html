@@ -1050,9 +1050,10 @@ function closedRuns(H, from, horizon) {
     const d = new Date(from); d.setDate(d.getDate() + i);
     const k = isoDate(d);
     if (set.has(k)) {
-      if (!cur) { cur = { from: d, to: d, notes: [], cnotes: [], custom: false }; runs.push(cur); }
+      if (!cur) { cur = { from: d, to: d, notes: [], cnotes: [], custom: false, firstCustom: null, lastCustom: null, after: [] }; runs.push(cur); }
       cur.to = d;
-      if (H.custom[k]) cur.custom = true;
+      if (H.custom[k]) { cur.custom = true; if (!cur.firstCustom) cur.firstCustom = d; cur.lastCustom = d; cur.after = []; }
+      else if (cur.lastCustom) cur.after.push(fmtShort(d) + ' ' + (H.names[k] || 'święto'));
       const nm = H.names[k];
       if (nm && !cur.notes.includes(nm)) cur.notes.push(nm);
       if (nm && H.custom[k] && !cur.cnotes.includes(nm)) cur.cnotes.push(nm);
@@ -1114,13 +1115,19 @@ function updateTimer() {
   const runs = closedRuns(H, dzis0, 420);
   const trwa = runs.length && isoDate(runs[0].from) === isoDate(dzis0) ? runs[0] : null;
   const powodDzis = H.names[isoDate(dzis0)] || '';
-  const zapowiedz = trwa ? null : runs.find((r) => r.custom && r.from > dzis0 && (r.from - dzis0) / 864e5 <= 45) || null;
+  const zapowiedz = trwa ? null : runs.find((r) => r.custom && r.firstCustom > dzis0 && (r.firstCustom - dzis0) / 864e5 <= 45) || null;
+  // koniec zamknięcia pokazujemy dokładnie tak, jak ustawiono w panelu; święto tuż po nim dopisujemy osobno
+  const swietoPo = (r) => (r.lastCustom && r.after.length ? 'potem ' + r.after.join(', ') + ' (święto, też nieczynne)' : '');
   function zapowiedzTekst(r) {
-    const dniDo = Math.round((r.from - dzis0) / 864e5), jeden = isoDate(r.from) === isoDate(r.to);
-    const kiedy = dniDo === 1 ? 'Jutro' : r.from.toLocaleDateString('pl-PL', { weekday: 'long' }) + ' ' + fmtShort(r.from);
-    const txt = jeden ? '📅 ' + kiedy + ' pizzeria nieczynna' : '📅 Zamknięte od ' + fmtShort(r.from) + ' do ' + fmtShort(r.to) + ' włącznie';
-    return [txt, r.cnotes.length ? r.cnotes.join(' · ') : ''];
+    const dniDo = Math.round((r.firstCustom - dzis0) / 864e5), jeden = isoDate(r.firstCustom) === isoDate(r.lastCustom);
+    const kiedy = dniDo === 1 ? 'Jutro' : r.firstCustom.toLocaleDateString('pl-PL', { weekday: 'long' }) + ' ' + fmtShort(r.firstCustom);
+    const txt = jeden ? '📅 ' + kiedy + ' pizzeria nieczynna' : '📅 Zamknięte od ' + fmtShort(r.firstCustom) + ' do ' + fmtShort(r.lastCustom) + ' włącznie';
+    return [txt, [r.cnotes.join(' · '), swietoPo(r)].filter(Boolean).join(' · ')];
   }
+  // trwające zamknięcie: do kiedy (ostatni dzień ustawiony w panelu, a jeśli dziś to samo święto – koniec ciągu)
+  const doKiedy = (r) => (r.lastCustom && r.lastCustom >= dzis0 ? r.lastCustom : r.to);
+  const doTekst = (r) => (isoDate(r.from) === isoDate(doKiedy(r)) ? 'Dziś nieczynne' : 'Nieczynne do ' + fmtShort(doKiedy(r)) + ' włącznie');
+  const swietoTrwa = (r) => (r.lastCustom && r.lastCustom >= dzis0 ? swietoPo(r) : '');
  
   // Pomocnicza funkcja: czy dana data (jako obiekt Date) jest w liście dni zamkniętych
   function jestZamknieteDnia(dataObj) {
@@ -1167,7 +1174,7 @@ function updateTimer() {
     if (trwa) {
       if (timerBox) timerBox.classList.add('closure');
       timerText.textContent = '🚫 Pizzeria zamknięta' + (powodDzis ? ' — ' + powodDzis : '');
-      timerCountdown.textContent = isoDate(trwa.from) === isoDate(trwa.to) ? 'Dziś nieczynne' : 'Nieczynne do ' + fmtShort(trwa.to) + ' włącznie';
+      timerCountdown.textContent = doTekst(trwa);
       return;
     }
     timerText.textContent = '🔴 Aktualnie zamknięte.'; timerCountdown.textContent = ''; return;
@@ -1183,9 +1190,9 @@ function updateTimer() {
     // dziś obowiązuje zamknięcie (dni z panelu lub święto): wyraźny czerwony licznik + kiedy wracamy
     if (timerBox) timerBox.classList.add('closure');
     timerText.textContent = '🚫 Pizzeria zamknięta' + (powodDzis ? ' — ' + powodDzis : '');
-    timerCountdown.textContent = isoDate(trwa.from) === isoDate(trwa.to) ? 'Dziś nieczynne' : 'Nieczynne do ' + fmtShort(trwa.to) + ' włącznie';
+    timerCountdown.textContent = doTekst(trwa);
     const dn = dataSzukana.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
-    pokazInfo('✅ Otwieramy ponownie: ' + dn + ' o ' + godzinaOtwarcia, 'za ' + odliczanie);
+    pokazInfo('✅ Otwieramy ponownie: ' + dn + ' o ' + godzinaOtwarcia, ['za ' + odliczanie, swietoTrwa(trwa)].filter(Boolean).join(' · '));
     return;
   }
   timerText.textContent = '🔴 Aktualnie zamknięte.';
