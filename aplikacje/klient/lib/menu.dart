@@ -8,8 +8,7 @@ import 'tema.dart';
 class MenuPage extends StatefulWidget {
   final Live live;
   final Future<void> Function() onRefresh;
-  final String? startCat;
-  const MenuPage({super.key, required this.live, required this.onRefresh, this.startCat});
+  const MenuPage({super.key, required this.live, required this.onRefresh});
   @override
   State<MenuPage> createState() => _MenuPageState();
 }
@@ -19,16 +18,21 @@ class _MenuPageState extends State<MenuPage> {
   final Set<int> avoid = {};
 
   @override
-  void initState() {
-    super.initState();
-    cat = widget.startCat;
-  }
-
-  @override
   Widget build(BuildContext context) {
     final m = buildMenu(widget.live);
-    final shown = m.dishes.where((d) => cat == null || d.cat == cat).toList();
+    final main = m.main.where((d) => cat == null || (cat != 'swojskie' && d.cats.contains(cat))).toList();
+    final sw = (cat == null || cat == 'swojskie') ? m.swojskie : <Dish>[];
+    final day = [...m.main, ...m.swojskie].where((d) => d.isDay && d.available).toList();
     final nb = noticeBar(widget.live.cfg);
+    final items = <Object>[
+      if (nb != null) nb,
+      _Head(m.cats),
+      if (day.isNotEmpty) _Day(day.first),
+      ...main,
+      if (sw.isNotEmpty) 'sw',
+      ...sw,
+      'note',
+    ];
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: ValueListenableBuilder<List<CartLine>>(
@@ -49,34 +53,46 @@ class _MenuPageState extends State<MenuPage> {
         onRefresh: widget.onRefresh,
         child: ListView.builder(
           padding: const EdgeInsets.fromLTRB(14, 6, 14, 100),
-          itemCount: shown.length + 2,
+          itemCount: items.length,
           itemBuilder: (context, i) {
-            if (i == 0) return _header(m, nb);
-            if (i == shown.length + 1) {
+            final it = items[i];
+            if (it is Widget) return it;
+            if (it is _Head) return _header(it.cats);
+            if (it is _Day) return _dayCard(it.d);
+            if (it == 'sw') {
+              return Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Pizze swojskie', style: serif(fontSize: 24, fontWeight: FontWeight.w800)),
+                  const Text('Nasze pizze po swojsku, z lokalnym smakiem.', style: TextStyle(color: Colors.black54)),
+                  const SizedBox(height: 4),
+                ]),
+              );
+            }
+            if (it == 'note') {
               return const Padding(
                 padding: EdgeInsets.only(top: 12),
                 child: Text(
-                  'Alergeny: czerwone = zawiera, żółte = może zawierać. W razie wątpliwości zapytaj obsługę: $kPhoneShow.',
+                  'Masz alergię? Pełna karta alergenów jest na stronie wloskarobota.eu/alergeny.html. W razie wątpliwości zadzwoń: $kPhoneShow.',
                   style: TextStyle(fontSize: 12, color: Colors.black54),
                 ),
               );
             }
-            return _dishCard(shown[i - 1]);
+            return _dishCard(it as Dish);
           },
         ),
       ),
     );
   }
 
-  Widget _header(({List<List<String>> cats, List<Dish> dishes}) m, Widget? nb) {
+  Widget _header(List<List<String>> cats) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (nb != null) nb,
       const SectionTitle('Nasze menu', sub: 'Pizza 30 cm z pieca, ciasto fermentowane 24 h.'),
       SizedBox(
         height: 46,
         child: ListView(scrollDirection: Axis.horizontal, children: [
           _chip('Wszystko', cat == null, () => setState(() => cat = null)),
-          for (final c in m.cats) _chip(c[1], cat == c[0], () => setState(() => cat = c[0])),
+          for (final c in cats) _chip(c[1], cat == c[0], () => setState(() => cat = c[0])),
         ]),
       ),
       Theme(
@@ -113,6 +129,25 @@ class _MenuPageState extends State<MenuPage> {
         ),
       );
 
+  Widget _dayCard(Dish d) {
+    final text = '${widget.live.cfg['dish'] is Map ? (widget.live.cfg['dish'] as Map)['text'] ?? '' : ''}'.trim();
+    return Card(
+      color: const Color(0xFFFFF4D6),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('⭐ Pizza dnia', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF8A6A00))),
+          const SizedBox(height: 4),
+          Row(children: [
+            Expanded(child: Text(d.name, style: serif(fontSize: 22, fontWeight: FontWeight.w800))),
+            Text(d.priceText, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: kRed)),
+          ]),
+          Text(text.isEmpty ? d.desc : text),
+        ]),
+      ),
+    );
+  }
+
   Widget _dishCard(Dish d) {
     final clash = d.has.where(avoid.contains).toList();
     final maybe = d.may.where(avoid.contains).toList();
@@ -122,61 +157,85 @@ class _MenuPageState extends State<MenuPage> {
       color: warn ?? Colors.white,
       elevation: 2,
       shadowColor: Colors.black26,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Stack(children: [
-          DishPhoto(slug: d.slug),
-          Positioned(
-            right: 10,
-            top: 10,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(color: kRed, borderRadius: BorderRadius.circular(20)),
-              child: Text(d.priceText, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-            ),
-          ),
-        ]),
-        Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(d.name, style: serif(fontSize: 20, fontWeight: FontWeight.w800)),
-            if (d.desc.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(d.desc, style: const TextStyle(color: Colors.black87))),
-            const SizedBox(height: 8),
-            Wrap(spacing: 4, runSpacing: 0, children: [
-              if (!d.alOk)
-                const Chip(label: Text('alergeny do potwierdzenia', style: TextStyle(fontSize: 12)), visualDensity: VisualDensity.compact)
-              else if (d.has.isEmpty && d.may.isEmpty)
-                const Chip(label: Text('brak alergenów', style: TextStyle(fontSize: 12)), visualDensity: VisualDensity.compact)
-              else ...[
-                for (final n in d.has)
-                  Chip(
-                    label: Text('${alNames[n]} $n', style: const TextStyle(fontSize: 12)),
-                    backgroundColor: const Color(0xFFFFB4AB),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                for (final n in d.may)
-                  Chip(
-                    label: Text('${alNames[n]} $n?', style: const TextStyle(fontSize: 12)),
-                    backgroundColor: const Color(0xFFFFE08A),
-                    visualDensity: VisualDensity.compact,
-                  ),
-              ],
-            ]),
-            Align(
-              alignment: Alignment.centerRight,
-              child: d.available
-                  ? FilledButton.icon(
-                      onPressed: () {
-                        addToCart(d);
-                        toast(context, 'Dodano: ${d.name}');
-                      },
-                      icon: const Icon(Icons.add),
-                      label: const Text('Do koszyka'),
-                    )
-                  : const Text('Niedostępne dziś', style: TextStyle(color: kRed, fontWeight: FontWeight.w700)),
+      child: Opacity(
+        opacity: d.available ? 1 : 0.7,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Stack(children: [
+            DishPhoto(slug: d.slug),
+            Positioned(
+              right: 10,
+              top: 10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(color: kRed, borderRadius: BorderRadius.circular(20)),
+                child: Text(d.priceText, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+              ),
             ),
           ]),
-        ),
-      ]),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (d.badges.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Wrap(spacing: 6, children: [
+                    for (final b in d.badges)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                        decoration: BoxDecoration(color: const Color(0xFFFFF1C2), borderRadius: BorderRadius.circular(12)),
+                        child: Text(badgeNames[b] ?? b, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                      ),
+                  ]),
+                ),
+              Text(d.name, style: serif(fontSize: 20, fontWeight: FontWeight.w800)),
+              if (d.desc.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(d.desc, style: const TextStyle(color: Colors.black87))),
+              const SizedBox(height: 6),
+              Text.rich(TextSpan(children: [
+                const TextSpan(text: 'Alergeny: ', style: TextStyle(fontWeight: FontWeight.w800)),
+                TextSpan(text: d.alLine.isEmpty ? 'zapytaj obsługę' : d.alLine),
+              ]), style: const TextStyle(fontSize: 12.5, color: Colors.black87)),
+              if (d.sizes.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Wrap(spacing: 6, children: [
+                    for (final s in d.sizes)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(color: const Color(0xFFEFE6E2), borderRadius: BorderRadius.circular(10)),
+                        child: Text(s, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                      ),
+                  ]),
+                ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: d.available
+                    ? FilledButton.icon(
+                        onPressed: () {
+                          addToCart(d);
+                          toast(context, 'Dodano: ${d.name}');
+                        },
+                        icon: const Icon(Icons.add),
+                        label: const Text('Do koszyka'),
+                      )
+                    : const Padding(
+                        padding: EdgeInsets.only(top: 6),
+                        child: Text('Niedostępne dziś', style: TextStyle(color: kRed, fontWeight: FontWeight.w800)),
+                      ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
+}
+
+class _Head {
+  final List<List<String>> cats;
+  _Head(this.cats);
+}
+
+class _Day {
+  final Dish d;
+  _Day(this.d);
 }

@@ -13,6 +13,7 @@ dependencies:
   firebase_auth: any
   cloud_firestore: any
   http: any
+  html: any
   app_links: any
   url_launcher: any
   qr_flutter: any

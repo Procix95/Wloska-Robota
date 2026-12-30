@@ -145,3 +145,50 @@ TextStyle serif({double? fontSize, double? height, FontWeight? fontWeight, Color
       fontWeight: fontWeight,
       fontVariations: [FontVariation('wght', (fontWeight?.value ?? 700).toDouble())],
     );
+
+/// Zdjęcie ze strony (ścieżka względna, np. images/DSC01433.webp) pobierane na żywo; w razie braku sieci – kopia z aplikacji.
+class SiteImage extends StatelessWidget {
+  final String path;
+  final double? width, height;
+  final BoxFit fit;
+  final Alignment alignment;
+  const SiteImage(this.path, {super.key, this.width, this.height, this.fit = BoxFit.cover, this.alignment = Alignment.center});
+
+  @override
+  Widget build(BuildContext context) {
+    final clean = path.startsWith('/') ? path.substring(1) : path;
+    final base = clean.split('/').last;
+    final box = Container(width: width, height: height, color: const Color(0xFFF1E7E2));
+    return Image.network(
+      '$kSite/$clean',
+      width: width,
+      height: height,
+      fit: fit,
+      alignment: alignment,
+      loadingBuilder: (c, child, p) => p == null ? child : box,
+      errorBuilder: (c, e, s) => Image.asset('assets/img/$base', width: width, height: height, fit: fit, alignment: alignment, errorBuilder: (c, e, s) => box),
+    );
+  }
+}
+
+/// Zdjęcie z panelu strony (np. strona-o-nas, strona-tlo); gdy go nie ma – zdjęcie domyślne ze strony.
+class PanelOrSite extends StatelessWidget {
+  final String slug, fallbackPath;
+  final double? width, height;
+  final Alignment alignment;
+  const PanelOrSite(this.slug, this.fallbackPath, {super.key, this.width, this.height, this.alignment = Alignment.center});
+
+  @override
+  Widget build(BuildContext context) {
+    final fb = SiteImage(fallbackPath, width: width, height: height, alignment: alignment);
+    if (!PhotoStore.has(slug)) return fb;
+    return FutureBuilder<Uint8List?>(
+      future: PhotoStore.get(slug),
+      builder: (context, s) {
+        final b = s.data;
+        if (b == null) return s.connectionState == ConnectionState.done ? fb : Container(width: width, height: height, color: const Color(0xFFF1E7E2));
+        return Image.memory(b, width: width, height: height, fit: BoxFit.cover, alignment: alignment, gaplessPlayback: true);
+      },
+    );
+  }
+}

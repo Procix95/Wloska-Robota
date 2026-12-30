@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'core.dart';
 import 'dane.dart';
@@ -34,13 +35,17 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> {
+class _ShellState extends State<Shell> with WidgetsBindingObserver {
   int tab = 0;
   Live? live;
+  Timer? timer;
+  bool loading = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    timer = Timer.periodic(const Duration(seconds: 60), (_) => reload());
     reload();
     if (fbReady) {
       listenGoogleLogin('wloskarobota', (m, ok) {
@@ -50,9 +55,28 @@ class _ShellState extends State<Shell> {
     }
   }
 
+  @override
+  void dispose() {
+    timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) reload();
+  }
+
+  /// Pobiera wszystko ze strony na nowo (co minutę, po powrocie do aplikacji i po pociągnięciu listy w dół).
   Future<void> reload() async {
-    final l = await Live.load();
-    if (mounted) setState(() => live = l);
+    if (loading) return;
+    loading = true;
+    try {
+      final l = await Live.load();
+      if (mounted) setState(() => live = l);
+    } finally {
+      loading = false;
+    }
   }
 
   @override
@@ -105,23 +129,47 @@ class _ShellState extends State<Shell> {
 
 // ------------------------------------------------------------------ komunikat
 
-Widget? noticeBar(Map<String, dynamic> cfg) {
+/// Komunikat z panelu albo trwająca akcja z kalendarza (tak jak na stronie).
+Map? effectiveNotice(Map<String, dynamic> cfg) {
+  final now = DateTime.now();
+  final t = now.millisecondsSinceEpoch;
   final n = cfg['notice'];
-  if (n is! Map || n['active'] != true || '${n['text'] ?? ''}'.isEmpty) return null;
-  final now = DateTime.now().millisecondsSinceEpoch;
-  if (n['from'] is int && (n['from'] as int) > now) return null;
-  if (n['until'] is int && (n['until'] as int) < now) return null;
-  final warn = '${n['type']}' == 'warn' || '${n['type']}' == 'warning';
+  if (n is Map && n['active'] == true && '${n['text'] ?? ''}'.isNotEmpty) {
+    final from = n['from'] is int ? n['from'] as int : 0, until = n['until'] is int ? n['until'] as int : 0;
+    if ((until == 0 || until > t) && (from == 0 || from <= t)) return n;
+  }
+  final min = now.hour * 60 + now.minute;
+  int? hm(dynamic v) {
+    final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch('${v ?? ''}');
+    return m == null ? null : int.parse(m.group(1)!) * 60 + int.parse(m.group(2)!);
+  }
+
+  for (final c in (cfg['campaigns'] is List ? cfg['campaigns'] as List : const [])) {
+    if (c is! Map || c['active'] != true || '${c['text'] ?? ''}'.isEmpty) continue;
+    final f = c['from'] is int ? c['from'] as int : 0, u = c['until'] is int ? c['until'] as int : 0;
+    if ((f != 0 && t < f) || (u != 0 && t > u)) continue;
+    final a = hm(c['hFrom']), b = hm(c['hTo']);
+    if (a != null && b != null) {
+      final ok = a <= b ? (min >= a && min < b) : (min >= a || min < b);
+      if (!ok) continue;
+    }
+    return {'text': c['text'], 'type': c['type']};
+  }
+  return null;
+}
+
+Widget? noticeBar(Map<String, dynamic> cfg) {
+  final n = effectiveNotice(cfg);
+  if (n == null) return null;
+  final type = '${n['type']}';
+  final bg = type == 'warn' ? const Color(0xFFFFDAD6) : (type == 'promo' ? const Color(0xFFFFF1C2) : const Color(0xFFD7F5DC));
   return Container(
     width: double.infinity,
     padding: const EdgeInsets.all(12),
-    margin: const EdgeInsets.only(bottom: 8),
-    decoration: BoxDecoration(
-      color: warn ? const Color(0xFFFFE9B0) : const Color(0xFFE3F0FF),
-      borderRadius: BorderRadius.circular(12),
-    ),
+    margin: const EdgeInsets.only(bottom: 8, top: 4),
+    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
     child: Row(children: [
-      Icon(warn ? Icons.warning_amber : Icons.info_outline),
+      Text(type == 'warn' ? '⚠️' : '📣', style: const TextStyle(fontSize: 20)),
       const SizedBox(width: 10),
       Expanded(child: Text('${n['text']}', style: const TextStyle(fontWeight: FontWeight.w600))),
     ]),
