@@ -1,0 +1,21 @@
+name: wloska_robota_admin
+description: Aplikacja administracji pizzerii Włoska Robota
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: any
+  firebase_auth: any
+  cloud_firestore: any
+  http: any
+  url_launcher: any
+  mobile_scanner: any
+  webview_flutter: any
+
+flutter:
+  uses-material-design: true
