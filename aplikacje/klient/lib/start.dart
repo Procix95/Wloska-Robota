@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'core.dart';
 import 'dane.dart';
 import 'main.dart';
@@ -46,7 +45,7 @@ class StartPage extends StatelessWidget {
                 Text(st.$3, style: const TextStyle(color: Colors.white70)),
                 const SizedBox(height: 10),
                 Text('Włoska Robota',
-                    style: GoogleFonts.playfairDisplay(fontSize: 44, height: 1.05, fontWeight: FontWeight.w800, color: Colors.white)),
+                    style: serif(fontSize: 44, height: 1.05, fontWeight: FontWeight.w800, color: Colors.white)),
                 const SizedBox(height: 6),
                 const Text('Pizza 30 cm z pieca, ciasto fermentowane 24 h, dowóz do okolicznych miejscowości.',
                     style: TextStyle(color: Colors.white, fontSize: 15)),
@@ -91,7 +90,7 @@ class StartPage extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Pizza z duszą', style: GoogleFonts.playfairDisplay(fontSize: 22, fontWeight: FontWeight.w800)),
+                    Text('Pizza z duszą', style: serif(fontSize: 22, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 8),
                     const Text('Ciasto wyrabiamy ręcznie i fermentujemy minimum 24 godziny. Dzięki temu jest lekkie, chrupiące i pełne smaku.'),
                     const SizedBox(height: 8),

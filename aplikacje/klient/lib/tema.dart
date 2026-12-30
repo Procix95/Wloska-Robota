@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'core.dart';
 import 'dane.dart';
 
@@ -22,6 +21,7 @@ const galeria = [
 ThemeData klientTheme() {
   final base = ThemeData(
     useMaterial3: true,
+    fontFamily: 'Poppins',
     colorScheme: ColorScheme.fromSeed(seedColor: kRed, brightness: Brightness.light).copyWith(
       primary: kRed,
       secondary: kGreen,
@@ -30,18 +30,13 @@ ThemeData klientTheme() {
     ),
     scaffoldBackgroundColor: kBg,
   );
-  final tt = GoogleFonts.poppinsTextTheme(base.textTheme);
   return base.copyWith(
-    textTheme: tt.copyWith(
-      headlineMedium: GoogleFonts.playfairDisplay(textStyle: tt.headlineMedium, fontWeight: FontWeight.w800),
-      titleLarge: GoogleFonts.playfairDisplay(textStyle: tt.titleLarge, fontWeight: FontWeight.w800),
-    ),
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.white,
       elevation: 0,
       centerTitle: true,
-      titleTextStyle: GoogleFonts.playfairDisplay(fontSize: 22, fontWeight: FontWeight.w800, color: kInk),
+      titleTextStyle: serif(fontSize: 22, fontWeight: FontWeight.w800, color: kInk),
     ),
     cardTheme: CardThemeData(
       color: Colors.white,
@@ -52,14 +47,14 @@ ThemeData klientTheme() {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
       indicatorColor: const Color(0xFFFFE0DE),
-      labelTextStyle: WidgetStatePropertyAll(GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w600)),
+      labelTextStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: kRed,
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-        textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontFamily: 'Poppins'),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -68,7 +63,7 @@ ThemeData klientTheme() {
         side: const BorderSide(color: kRed, width: 1.5),
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-        textStyle: GoogleFonts.poppins(fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontFamily: 'Poppins'),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -89,7 +84,7 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 18, 4, 10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(text, style: GoogleFonts.playfairDisplay(fontSize: 26, fontWeight: FontWeight.w800, color: kInk)),
+          Text(text, style: serif(fontSize: 26, fontWeight: FontWeight.w800, color: kInk)),
           const SizedBox(height: 6),
           const TriBar(),
           if (sub != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(sub!, style: const TextStyle(color: Colors.black54))),
@@ -140,3 +135,13 @@ class DishPhoto extends StatelessWidget {
     );
   }
 }
+
+/// Szeryfowy nagłówek jak na stronie (Playfair Display).
+TextStyle serif({double? fontSize, double? height, FontWeight? fontWeight, Color? color}) => TextStyle(
+      fontFamily: 'PlayfairDisplay',
+      fontSize: fontSize,
+      height: height,
+      color: color,
+      fontWeight: fontWeight,
+      fontVariations: [FontVariation('wght', (fontWeight?.value ?? 700).toDouble())],
+    );

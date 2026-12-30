@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'core.dart';
 import 'dane.dart';
 import 'koszyk.dart';
@@ -139,7 +138,7 @@ class _MenuPageState extends State<MenuPage> {
         Padding(
           padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(d.name, style: GoogleFonts.playfairDisplay(fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(d.name, style: serif(fontSize: 20, fontWeight: FontWeight.w800)),
             if (d.desc.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(d.desc, style: const TextStyle(color: Colors.black87))),
             const SizedBox(height: 8),
             Wrap(spacing: 4, runSpacing: 0, children: [
