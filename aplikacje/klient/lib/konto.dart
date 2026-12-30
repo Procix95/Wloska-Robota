@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'core.dart';
 import 'fb.dart';
-import 'main.dart';
+import 'dane.dart';
 
 class KontoPage extends StatelessWidget {
   final Live live;
@@ -102,7 +102,7 @@ class _LoginFormState extends State<LoginForm> {
         ),
       const Divider(height: 28),
       OutlinedButton.icon(
-        onPressed: busy ? null : () => run(() async { await signInGoogle(); }),
+        onPressed: busy ? null : () => run(() async { await startGoogleLogin('klient'); }),
         icon: const Icon(Icons.login),
         label: const Text('Zaloguj przez Google'),
       ),

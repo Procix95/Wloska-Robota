@@ -13,6 +13,8 @@ dependencies:
   firebase_auth: any
   cloud_firestore: any
   http: any
+  google_fonts: any
+  app_links: any
   url_launcher: any
   qr_flutter: any
 
@@ -22,3 +24,4 @@ flutter:
     - assets/menu.json
     - assets/info.json
     - assets/alergeny.json
+    - assets/img/

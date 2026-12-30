@@ -14,12 +14,15 @@ Future<void> main() async {
   runApp(const AdminApp());
 }
 
+final GlobalKey<ScaffoldMessengerState> msgKey = GlobalKey<ScaffoldMessengerState>();
+
 class AdminApp extends StatelessWidget {
   const AdminApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Włoska Robota Admin',
         debugShowCheckedModeBanner: false,
+        scaffoldMessengerKey: msgKey,
         theme: appTheme(),
         home: fbReady
             ? const AuthGate()
@@ -46,8 +49,19 @@ Future<Role> loadRole(User u) async {
   return Role(a, s);
 }
 
-class AuthGate extends StatelessWidget {
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  @override
+  void initState() {
+    super.initState();
+    listenGoogleLogin('wloskarobotaadmin', (m, ok) => msgKey.currentState?.showSnackBar(SnackBar(content: Text(m))));
+  }
+
   @override
   Widget build(BuildContext context) => StreamBuilder<User?>(
         stream: fa.authStateChanges(),
@@ -106,7 +120,7 @@ class _LoginPageState extends State<LoginPage> {
           ),
           const Divider(height: 28),
           OutlinedButton.icon(
-            onPressed: busy ? null : () => run(() async { await signInGoogle(); }),
+            onPressed: busy ? null : () => run(() async { await startGoogleLogin('admin'); }),
             icon: const Icon(Icons.login),
             label: const Text('Zaloguj przez Google'),
           ),

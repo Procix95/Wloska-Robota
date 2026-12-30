@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'core.dart';
 import 'fb.dart';
-import 'main.dart';
+import 'dane.dart';
 
 class CartLine {
   final String key, name;

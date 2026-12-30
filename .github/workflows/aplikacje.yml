@@ -38,6 +38,10 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i "s#android:label=\"[^\"]*\"#android:label=\"$NAME\"#" $M
           sed -i '0,/<application/s//<uses-permission android:name="android.permission.INTERNET"\/>\n    <uses-permission android:name="android.permission.CAMERA"\/>\n    <application/' $M
+          SCHEME=$([ "${{ matrix.app }}" = "klient" ] && echo "wloskarobota" || echo "wloskarobotaadmin")
+          # powrót z logowania Google ze strony: schemat://login?t=...
+          sed -i "0,/<\/activity>/s##<intent-filter><action android:name=\"android.intent.action.VIEW\"/><category android:name=\"android.intent.category.DEFAULT\"/><category android:name=\"android.intent.category.BROWSABLE\"/><data android:scheme=\"$SCHEME\"/></intent-filter>\n        </activity>#" $M
+          grep -n "scheme" $M || true
           G=$(ls android/app/build.gradle.kts android/app/build.gradle 2>/dev/null | head -1)
           sed -i -E 's/minSdk(Version)?( =|) *flutter\.minSdkVersion/minSdk = 23/' $G
           sed -i -E 's/minSdk = 23/minSdk = 23/' $G
@@ -51,9 +55,10 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings || true
       - name: Budowa APK
         working-directory: aplikacje/${{ matrix.app }}
-        run: flutter build apk --release
+        run: flutter build apk --release --split-per-abi --target-platform android-arm64
       - name: Nazwa pliku
-        run: cp aplikacje/${{ matrix.app }}/build/app/outputs/flutter-apk/app-release.apk WloskaRobota-${{ matrix.app }}.apk
+        run: ls -la aplikacje/${{ matrix.app }}/build/app/outputs/flutter-apk/
+          cp aplikacje/${{ matrix.app }}/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk WloskaRobota-${{ matrix.app }}.apk
       - uses: actions/upload-artifact@v4
         with:
           name: WloskaRobota-${{ matrix.app }}-apk
@@ -75,7 +80,6 @@ jobs:
         run: |
           ls -la apk
           cd apk
-          mv WloskaRobota-klient.apk WloskaRobota-klient.apk 2>/dev/null || true
           gh release view aplikacje-najnowsze --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create aplikacje-najnowsze --repo "$GITHUB_REPOSITORY" --title "Aplikacje Włoska Robota (najnowsze)" \
               --notes "WloskaRobota-klient.apk = aplikacja dla klientów. WloskaRobota-admin.apk = aplikacja dla administracji i obsługi. Pobierz plik na telefon i zainstaluj (zezwól na instalację z tego źródła)."
