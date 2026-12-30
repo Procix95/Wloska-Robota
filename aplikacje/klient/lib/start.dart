@@ -16,6 +16,27 @@ class StartPage extends StatelessWidget {
     final st = shop.status(DateTime.now());
     final nb = noticeBar(live.cfg);
     final closures = shop.upcomingClosures(DateTime.now());
+    final site = live.site;
+    final about = (
+      title: site != null && site.aboutTitle.isNotEmpty ? site.aboutTitle : 'Pizza z duszą',
+      paras: site != null && site.aboutParas.isNotEmpty
+          ? site.aboutParas
+          : <String>[
+              'Ciasto wyrabiamy ręcznie i fermentujemy minimum 24 godziny. Dzięki temu jest lekkie, chrupiące i pełne smaku.',
+            ],
+      features: site != null && site.features.isNotEmpty ? site.features : <(String, String, String)>[],
+    );
+    final gal = site != null && site.gallery.isNotEmpty ? site.gallery : [for (final g in galeria) (g.$1.replaceFirst('assets/img/', 'images/'), g.$2)];
+    final reviews = (live.cfg['reviews'] is List ? live.cfg['reviews'] as List : const [])
+        .whereType<Map>()
+        .where((r) => '${r['name'] ?? ''}'.trim().isNotEmpty && '${r['text'] ?? ''}'.trim().isNotEmpty && r['stars'] is int && (r['stars'] as int) >= 1 && (r['stars'] as int) <= 5)
+        .take(12)
+        .toList();
+    final links = live.info['links'] is Map ? live.info['links'] as Map : const {};
+    final gm = '${live.cfg['googleMapsUrl'] ?? ''}'.trim();
+    final mapsUrl = gm.startsWith('https://') ? gm : '${links['map'] ?? kSite}';
+    final gr = '${live.cfg['googleReviewUrl'] ?? ''}'.trim();
+    final reviewUrl = gr.startsWith('https://') ? gr : '${links['googleReviews'] ?? ''}';
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView(padding: EdgeInsets.zero, children: [
@@ -23,7 +44,7 @@ class StartPage extends StatelessWidget {
         SizedBox(
           height: 430,
           child: Stack(fit: StackFit.expand, children: [
-            Image.asset('assets/img/hero-poster.jpg', fit: BoxFit.cover),
+            const PanelOrSite('strona-tlo', 'images/hero-poster.jpg'),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -47,8 +68,8 @@ class StartPage extends StatelessWidget {
                 Text('Włoska Robota',
                     style: serif(fontSize: 44, height: 1.05, fontWeight: FontWeight.w800, color: Colors.white)),
                 const SizedBox(height: 6),
-                const Text('Pizza 30 cm z pieca, ciasto fermentowane 24 h, dowóz do okolicznych miejscowości.',
-                    style: TextStyle(color: Colors.white, fontSize: 15)),
+                Text('${live.info['description'] ?? 'Pizza 30 cm z pieca, ciasto fermentowane 24 h, dowóz do okolicznych miejscowości.'}',
+                    style: const TextStyle(color: Colors.white, fontSize: 15)),
                 const SizedBox(height: 16),
                 Row(children: [
                   Expanded(
@@ -86,21 +107,23 @@ class StartPage extends StatelessWidget {
               elevation: 2,
               shadowColor: Colors.black26,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Image.asset('assets/img/DSC01433.webp', height: 240, width: double.infinity, fit: BoxFit.cover, alignment: Alignment.topCenter),
+                SizedBox(
+                  height: 260,
+                  width: double.infinity,
+                  child: PanelOrSite('strona-o-nas', (live.site?.aboutImg ?? '').isEmpty ? 'images/DSC01433.webp' : live.site!.aboutImg,
+                      alignment: Alignment.topCenter),
+                ),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Pizza z duszą', style: serif(fontSize: 22, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 8),
-                    const Text('Ciasto wyrabiamy ręcznie i fermentujemy minimum 24 godziny. Dzięki temu jest lekkie, chrupiące i pełne smaku.'),
-                    const SizedBox(height: 8),
-                    const Text('Używamy składników najwyższej jakości: włoska mąka, pomidory San Marzano, mozzarella fior di latte, świeże zioła.'),
+                    Text(about.title, style: serif(fontSize: 22, fontWeight: FontWeight.w800)),
+                    for (final p in about.paras) Padding(padding: const EdgeInsets.only(top: 8), child: Text(p)),
                     const SizedBox(height: 12),
-                    Row(children: const [
-                      Expanded(child: _Feature('🔥', 'Piec włoski', 'Wypiek w 400°C')),
-                      Expanded(child: _Feature('🍅', 'Pomidory', 'San Marzano')),
-                      Expanded(child: _Feature('⏳', 'Ciasto', 'fermentuje 24 h')),
-                    ]),
+                    Wrap(
+                      alignment: WrapAlignment.spaceAround,
+                      runSpacing: 10,
+                      children: [for (final f in about.features) SizedBox(width: 140, child: _Feature(f.$1, f.$2, f.$3))],
+                    ),
                   ]),
                 ),
               ]),
@@ -110,26 +133,50 @@ class StartPage extends StatelessWidget {
               height: 230,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: galeria.length,
+                itemCount: gal.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 10),
                 itemBuilder: (context, i) => ClipRRect(
                   borderRadius: BorderRadius.circular(18),
                   child: Stack(children: [
-                    Image.asset(galeria[i].$1, width: 170, height: 230, fit: BoxFit.cover),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xCC000000)])),
-                        child: Text(galeria[i].$2, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                    SiteImage(gal[i].$1, width: 170, height: 230),
+                    if (gal[i].$2.isNotEmpty)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xCC000000)])),
+                          child: Text(gal[i].$2, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                        ),
                       ),
-                    ),
                   ]),
                 ),
               ),
             ),
+            if (reviews.isNotEmpty) ...[
+              const SectionTitle('Co mówią klienci', sub: 'Opinie z Google.'),
+              for (final r in reviews)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${'★' * (r['stars'] as int)}${'☆' * (5 - (r['stars'] as int))}', style: const TextStyle(color: kGold, fontSize: 18)),
+                      const SizedBox(height: 4),
+                      Text('${r['text']}'),
+                      const SizedBox(height: 6),
+                      Text('${r['name']}${'${r['when'] ?? ''}'.isEmpty ? '' : ' · ${r['when']}'}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                    ]),
+                  ),
+                ),
+              Row(children: [
+                Expanded(child: OutlinedButton(onPressed: () => openUrl(mapsUrl), child: const Text('Wszystkie opinie'))),
+                if (reviewUrl.isNotEmpty) ...[
+                  const SizedBox(width: 10),
+                  Expanded(child: FilledButton(onPressed: () => openUrl(reviewUrl), child: const Text('Dodaj opinię'))),
+                ],
+              ]),
+            ],
             const SectionTitle('Dowozimy do Ciebie?'),
             Card(
               color: kGreen,
