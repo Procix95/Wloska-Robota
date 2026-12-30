@@ -55,11 +55,15 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings || true
       - name: Budowa APK
         working-directory: aplikacje/${{ matrix.app }}
-        run: flutter build apk --release --split-per-abi --target-platform android-arm64
+        run: flutter build apk --release --target-platform android-arm,android-arm64
       - name: Nazwa pliku
         run: |
           ls -la aplikacje/${{ matrix.app }}/build/app/outputs/flutter-apk/
-          cp aplikacje/${{ matrix.app }}/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk WloskaRobota-${{ matrix.app }}.apk
+          cp aplikacje/${{ matrix.app }}/build/app/outputs/flutter-apk/app-release.apk WloskaRobota-${{ matrix.app }}.apk
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
+          $AAPT dump badging WloskaRobota-${{ matrix.app }}.apk | grep -E "package:|native-code|sdkVersion|targetSdk" || true
+          APKS=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $APKS verify --print-certs WloskaRobota-${{ matrix.app }}.apk | head -3 || true
       - uses: actions/upload-artifact@v4
         with:
           name: WloskaRobota-${{ matrix.app }}-apk
