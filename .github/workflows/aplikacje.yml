@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -39,6 +39,7 @@ jobs:
           sed -i -E 's/minSdk(Version)?( =|) *flutter\.minSdkVersion/minSdk = 23/' $G
           sed -i -E 's/minSdk = 23/minSdk = 23/' $G
           grep -n "minSdk" $G || true
+          rm -rf test
       - name: Zależności
         working-directory: aplikacje/${{ matrix.app }}
         run: flutter pub get
