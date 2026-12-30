@@ -1,0 +1,24 @@
+name: wloska_robota
+description: Aplikacja klienta pizzerii Włoska Robota
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: any
+  firebase_auth: any
+  cloud_firestore: any
+  http: any
+  url_launcher: any
+  qr_flutter: any
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/menu.json
+    - assets/info.json
+    - assets/alergeny.json

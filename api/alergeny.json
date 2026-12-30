@@ -1,0 +1,140 @@
+{
+ "updated": "2026-12-30",
+ "items": [
+  {
+   "name": "Margherita",
+   "comp": "Sos pomidorowy San Marzano, mozzarella fior di latte, bazylia",
+   "has": [
+    1,
+    7
+   ],
+   "may": [],
+   "ok": true
+  },
+  {
+   "name": "Pepperoni",
+   "comp": "Sos pomidorowy San Marzano, mozzarella fior di latte, pepperoni, oregano",
+   "has": [
+    1,
+    7
+   ],
+   "may": [
+    6,
+    10
+   ],
+   "ok": true
+  },
+  {
+   "name": "Prosciutto",
+   "comp": "Sos pomidorowy San Marzano, mozzarella fior di latte, szynka prosciutto crudo, rukola, grana padano",
+   "has": [
+    1,
+    7,
+    3
+   ],
+   "may": [],
+   "ok": true
+  },
+  {
+   "name": "Vegetariana",
+   "comp": "Sos pomidorowy San Marzano, mozzarella fior di latte, cebula, pieczarki, karczochy",
+   "has": [
+    1,
+    7
+   ],
+   "may": [],
+   "ok": true
+  },
+  {
+   "name": "Diavola",
+   "comp": "Sos pomidorowy San Marzano, mozzarella fior di latte, salami piccante, papryczka jalapeño",
+   "has": [
+    1,
+    7
+   ],
+   "may": [
+    6,
+    10
+   ],
+   "ok": true
+  },
+  {
+   "name": "Carbonara",
+   "comp": "Biała baza, mozzarella fior di latte, por, boczek",
+   "has": [
+    1,
+    7
+   ],
+   "may": [
+    6,
+    10
+   ],
+   "ok": true
+  },
+  {
+   "name": "Quattro Formaggi",
+   "comp": "Biała baza, mozzarella fior di latte, gorgonzola, grana padano, provola",
+   "has": [
+    1,
+    7,
+    3
+   ],
+   "may": [],
+   "ok": true
+  },
+  {
+   "name": "Cotto",
+   "comp": "Sos pomidorowy San Marzano, mozzarella fior di latte, szynka cotto, pieczarki, oregano",
+   "has": [
+    1,
+    7
+   ],
+   "may": [],
+   "ok": true
+  },
+  {
+   "name": "Nduja",
+   "comp": "Sos pomidorowy San Marzano, grana padano, czerwona cebula, mozzarella fior di latte, nduja, mascarpone",
+   "has": [
+    1,
+    7,
+    3
+   ],
+   "may": [],
+   "ok": true
+  },
+  {
+   "name": "Sos czosnkowy",
+   "comp": "Aromatyczny sos czosnkowy do pizzy",
+   "has": [
+    7,
+    3
+   ],
+   "may": [],
+   "ok": true
+  },
+  {
+   "name": "Sos pomidorowy",
+   "comp": "Klasyczny sos pomidorowy ziołowy",
+   "has": [],
+   "may": [],
+   "ok": true
+  },
+  {
+   "name": "Spaghetti Bolognese",
+   "comp": "Makaron spaghetti w domowym sosie bolognese",
+   "has": [
+    1
+   ],
+   "may": [],
+   "ok": true
+  },
+  {
+   "name": "Frytki",
+   "comp": "Chrupiące frytki",
+   "has": [],
+   "may": [],
+   "ok": true
+  }
+ ]
+}
