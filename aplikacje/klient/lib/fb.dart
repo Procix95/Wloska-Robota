@@ -1,7 +1,9 @@
 // Firebase: ta sama baza co strona wloskarobota.eu (kopia wspólna dla obu aplikacji).
+import 'package:app_links/app_links.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'core.dart';
 
 const _opts = FirebaseOptions(
   apiKey: 'AIzaSyDoqjW1vcVdcDh_zEhrI3s6jLxINedh8G0',
@@ -27,7 +29,27 @@ Future<void> initFirebase() async {
 FirebaseFirestore get fs => FirebaseFirestore.instance;
 FirebaseAuth get fa => FirebaseAuth.instance;
 
-Future<UserCredential> signInGoogle() => fa.signInWithProvider(GoogleAuthProvider());
+/// Logowanie Google przez stronę wloskarobota.eu (ten sam przycisk Google co na stronie).
+/// Strona po zalogowaniu wraca do aplikacji adresem  <schemat>://login?t=<token>.
+Future<void> startGoogleLogin(String app) => openUrl('$kSite/app-login.html?app=$app');
+
+void listenGoogleLogin(String scheme, void Function(String msg, bool ok) onResult) {
+  final links = AppLinks();
+  Future<void> handle(Uri? u) async {
+    if (u == null || u.scheme != scheme || u.host != 'login') return;
+    final t = u.queryParameters['t'];
+    if (t == null || t.isEmpty) return;
+    try {
+      await fa.signInWithCredential(GoogleAuthProvider.credential(idToken: t));
+      onResult('Zalogowano przez Google.', true);
+    } catch (e) {
+      onResult(authError(e), false);
+    }
+  }
+
+  links.getInitialLink().then(handle).catchError((_) {});
+  links.uriLinkStream.listen(handle, onError: (_) {});
+}
 
 Timestamp welcomeExpiry() {
   final n = DateTime.now();

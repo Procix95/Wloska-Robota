@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Logowanie do aplikacji – Włoska Robota</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f8f8f8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a}
+  .box{max-width:380px;margin:24px;padding:28px 24px;background:#fff;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.12);text-align:center}
+  .bar{height:5px;border-radius:5px;background:linear-gradient(90deg,#009246,#D4AF37,#CD212A);margin:0 0 20px}
+  h1{font-size:1.4rem;margin:0 0 8px}
+  p{color:#555;line-height:1.5;margin:8px 0}
+  #gsi{display:flex;justify-content:center;margin:20px 0 6px;min-height:44px}
+  #back{display:none;margin-top:14px;padding:14px 18px;background:#CD212A;color:#fff;border-radius:999px;font-weight:700;text-decoration:none}
+  #msg{font-size:.9rem;color:#9a1b22;min-height:1.2em}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="bar"></div>
+  <h1>Zaloguj się przez Google</h1>
+  <p id="lead">Po zalogowaniu wrócisz do aplikacji Włoska Robota.</p>
+  <div id="gsi"></div>
+  <a id="back" href="#">Wróć do aplikacji</a>
+  <p id="msg"></p>
+</div>
+<script>
+(function () {
+  var CLIENT_ID = "304699522128-tap3upslskh66l3288aen46mkn5e53rk.apps.googleusercontent.com";
+  var SCHEMES = { klient: "wloskarobota", admin: "wloskarobotaadmin" };
+  var app = new URLSearchParams(location.search).get("app");
+  var scheme = SCHEMES[app];
+  var msg = document.getElementById("msg");
+  if (!scheme) { msg.textContent = "Ta strona służy tylko do logowania z aplikacji Włoska Robota."; document.getElementById("gsi").style.display = "none"; return; }
+  function onCred(resp) {
+    if (!resp || !resp.credential) { msg.textContent = "Nie udało się zalogować. Spróbuj ponownie."; return; }
+    var link = scheme + "://login?t=" + encodeURIComponent(resp.credential);
+    var a = document.getElementById("back");
+    a.href = link; a.style.display = "inline-block";
+    document.getElementById("gsi").style.display = "none";
+    document.getElementById("lead").textContent = "Zalogowano. Jeśli aplikacja nie otworzyła się sama, kliknij przycisk.";
+    try { location.href = link; } catch (e) {}
+  }
+  var s = document.createElement("script");
+  s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+  s.onload = function () {
+    try {
+      google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCred, ux_mode: "popup", auto_select: false });
+      google.accounts.id.renderButton(document.getElementById("gsi"), { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "rectangular", locale: "pl", width: 300 });
+    } catch (e) { msg.textContent = "Nie udało się wczytać logowania Google."; }
+  };
+  s.onerror = function () { msg.textContent = "Brak połączenia z Google. Sprawdź internet."; };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

@@ -1,10 +1,12 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'core.dart';
+import 'dane.dart';
 import 'fb.dart';
 import 'konto.dart';
 import 'koszyk.dart';
+import 'menu.dart';
+import 'start.dart';
+import 'tema.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,44 +14,18 @@ Future<void> main() async {
   runApp(const KlientApp());
 }
 
+final GlobalKey<ScaffoldMessengerState> msgKey = GlobalKey<ScaffoldMessengerState>();
+
 class KlientApp extends StatelessWidget {
   const KlientApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Włoska Robota',
         debugShowCheckedModeBanner: false,
-        theme: appTheme(),
+        scaffoldMessengerKey: msgKey,
+        theme: klientTheme(),
         home: const Shell(),
       );
-}
-
-/// Dane pobierane na żywo ze strony (z zapasem w aplikacji, gdy brak internetu).
-class Live {
-  Map<String, dynamic> cfg = {};
-  Map<String, dynamic> info = {};
-  Map<String, dynamic> menu = {};
-  Map<String, dynamic> al = {};
-  bool online = false;
-  Shop get shop => Shop.from(cfg, info);
-
-  static Future<Map<String, dynamic>> _asset(String f) async =>
-      jsonDecode(await rootBundle.loadString('assets/$f')) as Map<String, dynamic>;
-
-  static Future<Live> load() async {
-    final l = Live();
-    final r = await Future.wait([
-      fetchConfig(),
-      fetchJson('info.json'),
-      fetchJson('menu.json'),
-      fetchJson('alergeny.json'),
-    ]);
-    l.cfg = r[0];
-    l.online = r[0].isNotEmpty;
-    l.info = r[1].isNotEmpty ? r[1] : await _asset('info.json');
-    l.menu = r[2].isNotEmpty ? r[2] : await _asset('menu.json');
-    l.al = r[3].isNotEmpty ? r[3] : await _asset('alergeny.json');
-    return l;
-  }
 }
 
 class Shell extends StatefulWidget {
@@ -61,12 +37,17 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int tab = 0;
   Live? live;
-  bool failed = false;
 
   @override
   void initState() {
     super.initState();
     reload();
+    if (fbReady) {
+      listenGoogleLogin('wloskarobota', (m, ok) {
+        msgKey.currentState?.showSnackBar(SnackBar(content: Text(m)));
+        if (ok && mounted) setState(() => tab = 3);
+      });
+    }
   }
 
   Future<void> reload() async {
@@ -78,34 +59,44 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final l = live;
     if (l == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Image.asset('assets/img/logo-badge.webp', width: 150),
+            const SizedBox(height: 20),
+            const CircularProgressIndicator(color: kRed),
+          ]),
+        ),
+      );
     }
     final pages = <Widget>[
+      StartPage(live: l, onRefresh: reload, goTab: (i) => setState(() => tab = i)),
       MenuPage(live: l, onRefresh: reload),
       HoursPage(live: l, onRefresh: reload),
       KontoPage(live: l),
       DeliveryPage(live: l),
     ];
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Włoska Robota'),
-        actions: [
-          IconButton(
-            tooltip: 'Zadzwoń',
-            icon: const Icon(Icons.phone),
-            onPressed: callPizzeria,
-          ),
-        ],
-      ),
-      body: pages[tab],
+      appBar: tab == 0
+          ? null
+          : AppBar(
+              title: const Text('Włoska Robota'),
+              leading: Padding(padding: const EdgeInsets.all(8), child: Image.asset('assets/img/logo-mark.webp')),
+              actions: [IconButton(tooltip: 'Zadzwoń', icon: const Icon(Icons.phone, color: kRed), onPressed: callPizzeria)],
+              bottom: const PreferredSize(preferredSize: Size.fromHeight(4), child: SizedBox(height: 4, width: double.infinity, child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [kGreen, kGold, kRed]))))),
+            ),
+      extendBodyBehindAppBar: false,
+      body: SafeArea(top: tab == 0 ? false : true, bottom: false, child: IndexedStack(index: tab, children: pages)),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() => tab = i),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.local_pizza_outlined), selectedIcon: Icon(Icons.local_pizza), label: 'Menu'),
-          NavigationDestination(icon: Icon(Icons.schedule_outlined), selectedIcon: Icon(Icons.schedule), label: 'Godziny'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Konto'),
-          NavigationDestination(icon: Icon(Icons.delivery_dining_outlined), selectedIcon: Icon(Icons.delivery_dining), label: 'Dowóz'),
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home, color: kRed), label: 'Start'),
+          NavigationDestination(icon: Icon(Icons.local_pizza_outlined), selectedIcon: Icon(Icons.local_pizza, color: kRed), label: 'Menu'),
+          NavigationDestination(icon: Icon(Icons.schedule_outlined), selectedIcon: Icon(Icons.schedule, color: kRed), label: 'Godziny'),
+          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person, color: kRed), label: 'Konto'),
+          NavigationDestination(icon: Icon(Icons.delivery_dining_outlined), selectedIcon: Icon(Icons.delivery_dining, color: kRed), label: 'Dowóz'),
         ],
       ),
     );
@@ -135,201 +126,6 @@ Widget? noticeBar(Map<String, dynamic> cfg) {
       Expanded(child: Text('${n['text']}', style: const TextStyle(fontWeight: FontWeight.w600))),
     ]),
   );
-}
-
-// ------------------------------------------------------------------ menu
-
-const alNames = {
-  1: 'Gluten', 2: 'Skorupiaki', 3: 'Jaja', 4: 'Ryby', 5: 'Orzeszki ziemne', 6: 'Soja', 7: 'Laktoza',
-  8: 'Orzechy', 9: 'Seler', 10: 'Gorczyca', 11: 'Sezam', 12: 'Dwutlenek siarki', 13: 'Łubin', 14: 'Mięczaki',
-};
-
-class Dish {
-  final String name, key, cat, desc, priceText;
-  final double price;
-  final bool available, alOk;
-  final List<int> has, may;
-  Dish(this.name, this.key, this.cat, this.desc, this.priceText, this.price, this.available, this.alOk, this.has, this.may);
-}
-
-List<int> _ints(dynamic v) => v is List ? v.whereType<num>().map((e) => e.toInt()).toList() : <int>[];
-
-({List<List<String>> cats, List<Dish> dishes}) buildMenu(Live l) {
-  final cfg = l.cfg;
-  final prices = cfg['prices'] is Map ? cfg['prices'] as Map : const {};
-  final hidden = cfg['hidden'] is Map ? cfg['hidden'] as Map : const {};
-  final unav = cfg['unavailable'] is Map ? cfg['unavailable'] as Map : const {};
-  final alMap = <String, Map>{};
-  for (final a in (l.al['items'] as List? ?? const [])) {
-    final m = a as Map;
-    alMap[cleanName('${m['name']}').toLowerCase()] = m;
-  }
-  final cats = <List<String>>[];
-  for (final c in (l.menu['categories'] as List? ?? const [])) {
-    final m = c as Map;
-    cats.add(['${m['id']}', '${m['name']}']);
-  }
-  final dishes = <Dish>[];
-  for (final it in (l.menu['items'] as List? ?? const [])) {
-    final m = it as Map;
-    final key = '${m['key']}';
-    if (hidden[key] == true) continue;
-    final pt = '${prices[key] ?? m['priceText']}';
-    final a = alMap[cleanName('${m['name']}').toLowerCase()];
-    final comp = a != null ? '${a['comp'] ?? ''}' : '${m['description'] ?? ''}';
-    dishes.add(Dish(cleanName('${m['name']}'), key, '${m['category']}', comp, pt, priceNum(pt), unav[key] != true,
-        a != null ? a['ok'] == true : false, a != null ? _ints(a['has']) : [], a != null ? _ints(a['may']) : []));
-  }
-  final ids = cats.map((e) => e[0]).toSet();
-  for (final p in (cfg['products'] is List ? cfg['products'] as List : const [])) {
-    if (p is! Map || '${p['name'] ?? ''}'.isEmpty || '${p['price'] ?? ''}'.isEmpty) continue;
-    var cat = '${p['cat']}';
-    if (cat == 'swojskie' && !ids.contains('swojskie')) {
-      cats.add(['swojskie', 'Pizze swojskie']);
-      ids.add('swojskie');
-    }
-    if (!ids.contains(cat)) cat = 'dodatki';
-    final ok = p['alok'] == true;
-    dishes.add(Dish(cleanName('${p['name']}'), '${p['name']}'.toLowerCase(), cat, '${p['desc'] ?? ''}', '${p['price']}',
-        priceNum(p['price']), p['unavail'] != true, ok, ok ? _ints(p['al']) : [], ok ? _ints(p['alm']) : []));
-  }
-  return (cats: cats, dishes: dishes);
-}
-
-class MenuPage extends StatefulWidget {
-  final Live live;
-  final Future<void> Function() onRefresh;
-  const MenuPage({super.key, required this.live, required this.onRefresh});
-  @override
-  State<MenuPage> createState() => _MenuPageState();
-}
-
-class _MenuPageState extends State<MenuPage> {
-  String? cat;
-  final Set<int> avoid = {};
-
-  @override
-  Widget build(BuildContext context) {
-    final m = buildMenu(widget.live);
-    final shown = m.dishes.where((d) => cat == null || d.cat == cat).toList();
-    final nb = noticeBar(widget.live.cfg);
-    return Scaffold(
-      floatingActionButton: ValueListenableBuilder<List<CartLine>>(
-        valueListenable: cart,
-        builder: (_, lines, __) {
-          if (lines.isEmpty) return const SizedBox.shrink();
-          final n = lines.fold<int>(0, (a, b) => a + b.qty);
-          return FloatingActionButton.extended(
-            onPressed: () => openCart(context, widget.live),
-            icon: const Icon(Icons.shopping_basket),
-            label: Text('Koszyk ($n) · ${zl(cartTotal())}'),
-          );
-        },
-      ),
-      body: RefreshIndicator(
-        onRefresh: widget.onRefresh,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 90),
-          children: [
-            if (nb != null) nb,
-            SizedBox(
-              height: 44,
-              child: ListView(scrollDirection: Axis.horizontal, children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: ChoiceChip(label: const Text('Wszystko'), selected: cat == null, onSelected: (_) => setState(() => cat = null)),
-                ),
-                for (final c in m.cats)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: ChoiceChip(label: Text(c[1]), selected: cat == c[0], onSelected: (_) => setState(() => cat = c[0])),
-                  ),
-              ]),
-            ),
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: Text(avoid.isEmpty ? 'Unikam alergenów…' : 'Unikam: ${avoid.map((e) => alNames[e]).join(', ')}',
-                  style: const TextStyle(fontSize: 14)),
-              children: [
-                Wrap(spacing: 6, children: [
-                  for (final e in alNames.entries)
-                    FilterChip(
-                      label: Text(e.value),
-                      selected: avoid.contains(e.key),
-                      onSelected: (v) => setState(() => v ? avoid.add(e.key) : avoid.remove(e.key)),
-                    ),
-                ]),
-              ],
-            ),
-            for (final d in shown) _dishCard(d),
-            if (shown.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('Brak pozycji.')),
-            const SizedBox(height: 8),
-            const Text(
-              'Alergeny: czerwone = zawiera, żółte = może zawierać. W razie wątpliwości zapytaj obsługę: $kPhoneShow.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _dishCard(Dish d) {
-    final clash = d.has.where(avoid.contains).toList();
-    final maybe = d.may.where(avoid.contains).toList();
-    final bg = clash.isNotEmpty
-        ? const Color(0xFFFFDAD6)
-        : maybe.isNotEmpty
-            ? const Color(0xFFFFF1C2)
-            : null;
-    return Card(
-      color: bg,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(child: Text(d.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
-            Text(d.priceText, style: const TextStyle(fontWeight: FontWeight.w700)),
-          ]),
-          if (d.desc.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(d.desc)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 4, runSpacing: 2, children: [
-            if (!d.alOk)
-              const Chip(label: Text('alergeny do potwierdzenia'), visualDensity: VisualDensity.compact)
-            else if (d.has.isEmpty && d.may.isEmpty)
-              const Chip(label: Text('brak alergenów'), visualDensity: VisualDensity.compact)
-            else ...[
-              for (final n in d.has)
-                Chip(
-                  label: Text('${alNames[n]} $n', style: const TextStyle(fontSize: 12)),
-                  backgroundColor: const Color(0xFFFFB4AB),
-                  visualDensity: VisualDensity.compact,
-                ),
-              for (final n in d.may)
-                Chip(
-                  label: Text('${alNames[n]} $n?', style: const TextStyle(fontSize: 12)),
-                  backgroundColor: const Color(0xFFFFE08A),
-                  visualDensity: VisualDensity.compact,
-                ),
-            ],
-          ]),
-          Align(
-            alignment: Alignment.centerRight,
-            child: d.available
-                ? FilledButton.tonalIcon(
-                    onPressed: () {
-                      addToCart(d);
-                      toast(context, 'Dodano: ${d.name}');
-                    },
-                    icon: const Icon(Icons.add),
-                    label: const Text('Do koszyka'),
-                  )
-                : const Text('Niedostępne dziś', style: TextStyle(color: kRed, fontWeight: FontWeight.w600)),
-          ),
-        ]),
-      ),
-    );
-  }
 }
 
 // ------------------------------------------------------------------ godziny
@@ -396,31 +192,6 @@ class HoursPage extends StatelessWidget {
 
 // ------------------------------------------------------------------ dowóz i kontakt
 
-class Place {
-  final String name;
-  final double? fee, min, freeFrom;
-  Place(this.name, this.fee, this.min, this.freeFrom);
-}
-
-double? _num(dynamic v) => v is num ? v.toDouble() : null;
-
-List<Place> deliveryPlaces(Live l) {
-  dynamic raw;
-  final d = l.cfg['delivery'];
-  if (d is Map && d['places'] is List && (d['places'] as List).isNotEmpty) raw = d['places'];
-  raw ??= (l.info['delivery'] is Map ? (l.info['delivery'] as Map)['places'] : null) ?? [];
-  return (raw as List).map<Place>((p) {
-    if (p is Map) return Place('${p['name']}', _num(p['fee']), _num(p['min']), _num(p['freeFrom']));
-    return Place('$p', null, null, null);
-  }).toList();
-}
-
-String _norm(String s) => s
-    .toLowerCase()
-    .replaceAll('ą', 'a').replaceAll('ć', 'c').replaceAll('ę', 'e').replaceAll('ł', 'l')
-    .replaceAll('ń', 'n').replaceAll('ó', 'o').replaceAll('ś', 's').replaceAll('ź', 'z').replaceAll('ż', 'z')
-    .trim();
-
 class DeliveryPage extends StatefulWidget {
   final Live live;
   const DeliveryPage({super.key, required this.live});
@@ -435,7 +206,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
   @override
   Widget build(BuildContext context) {
     final places = deliveryPlaces(widget.live);
-    final found = q.isEmpty ? null : places.where((p) => _norm(p.name) == _norm(q)).toList();
+    final found = q.isEmpty ? null : places.where((p) => normPl(p.name) == normPl(q)).toList();
     final info = widget.live.info;
     final links = info['links'] is Map ? info['links'] as Map : const {};
     return ListView(padding: const EdgeInsets.all(12), children: [
