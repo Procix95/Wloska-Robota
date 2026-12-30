@@ -3,8 +3,11 @@ name: Aplikacje Android (APK)
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/aplikacje*']
+    branches: ['main', 'claude/aplikacje*']
     paths: ['aplikacje/**', '.github/workflows/aplikacje.yml']
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -55,3 +58,25 @@ jobs:
         with:
           name: WloskaRobota-${{ matrix.app }}-apk
           path: WloskaRobota-${{ matrix.app }}.apk
+
+  release:
+    # po scaleniu do main: pliki APK trafiają do wydania, skąd można je pobrać na telefon
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: apk
+          merge-multiple: true
+      - name: Wydanie z plikami APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la apk
+          cd apk
+          mv WloskaRobota-klient.apk WloskaRobota-klient.apk 2>/dev/null || true
+          gh release view aplikacje-najnowsze --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create aplikacje-najnowsze --repo "$GITHUB_REPOSITORY" --title "Aplikacje Włoska Robota (najnowsze)" \
+              --notes "WloskaRobota-klient.apk = aplikacja dla klientów. WloskaRobota-admin.apk = aplikacja dla administracji i obsługi. Pobierz plik na telefon i zainstaluj (zezwól na instalację z tego źródła)."
+          gh release upload aplikacje-najnowsze --repo "$GITHUB_REPOSITORY" --clobber WloskaRobota-klient.apk WloskaRobota-admin.apk
