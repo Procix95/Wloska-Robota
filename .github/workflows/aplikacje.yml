@@ -44,7 +44,11 @@ jobs:
           grep -n "scheme" $M || true
           G=$(ls android/app/build.gradle.kts android/app/build.gradle 2>/dev/null | head -1)
           sed -i -E 's/minSdk(Version)?( =|) *flutter\.minSdkVersion/minSdk = 23/' $G
-          sed -i -E 's/minSdk = 23/minSdk = 23/' $G
+          # tylko telefony ARM (32- i 64-bitowe): mniejszy plik, bez emulatorowego x86_64
+          case "$G" in
+            *.kts) sed -i 's/minSdk = 23/minSdk = 23\n        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }/' $G ;;
+            *) sed -i "s/minSdk = 23/minSdk = 23\n        ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }/" $G ;;
+          esac
           grep -n "minSdk" $G || true
           rm -rf test
       - name: Zależności
