@@ -5,7 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'core.dart';
 
-const _opts = FirebaseOptions(
+const fbOptions = FirebaseOptions(
   apiKey: 'AIzaSyDoqjW1vcVdcDh_zEhrI3s6jLxINedh8G0',
   appId: '1:304699522128:web:eb35d88706ef3a6f6a6555',
   messagingSenderId: '304699522128',
@@ -19,7 +19,7 @@ String fbError = '';
 
 Future<void> initFirebase() async {
   try {
-    await Firebase.initializeApp(options: _opts);
+    await Firebase.initializeApp(options: fbOptions);
     fbReady = true;
   } catch (e) {
     fbError = '$e';

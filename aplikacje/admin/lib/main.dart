@@ -5,8 +5,8 @@ import 'core.dart';
 import 'fb.dart';
 import 'skaner.dart';
 import 'dzis.dart';
-import 'ustawienia.dart';
-import 'panel.dart';
+import 'klienci.dart';
+import 'strona.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -175,9 +175,11 @@ class Home extends StatelessWidget {
       ('Skaner', ScanPage(user: user, role: role)),
       if (role.admin) ('Dziś', const TodayPage()),
       ('Zamówienia', const OrdersPage()),
-      if (role.admin) ('Godziny', const HoursAdminPage()),
-      if (role.admin) ('Ceny i komunikat', const SiteAdminPage()),
-      if (role.admin) ('Pełny panel', const FullPanelPage()),
+      if (role.admin) ('Klienci', const ClientsPage()),
+      if (role.admin) ('Rabaty', const DiscountsPage()),
+      if (role.admin) ('Strona', const SiteMenuPage()),
+      if (role.admin) ('Obsługa', const StaffPage()),
+      if (role.admin) ('Raport', const ReportPage()),
     ];
     return DefaultTabController(
       length: tabs.length,
