@@ -29,7 +29,7 @@ jobs:
       - name: Przygotuj projekt Androida
         working-directory: aplikacje/${{ matrix.app }}
         run: |
-          NAME=$([ "${{ matrix.app }}" = "klient" ] && echo "Włoska Robota" || echo "Włoska Robota Admin")
+          NAME=$([ "${{ matrix.app }}" = "klient" ] && echo "WłoskaRobota" || echo "WłoskaRobota Admin")
           PKG=$([ "${{ matrix.app }}" = "klient" ] && echo "wloska_robota" || echo "wloska_robota_admin")
           ORG=eu.wloskarobota
           flutter create --platforms=android --org $ORG --project-name $PKG --no-overwrite . 
@@ -46,6 +46,8 @@ jobs:
           sed -i -E 's/minSdk(Version)?( =|) *flutter\.minSdkVersion/minSdk = 23/' $G
           grep -n "minSdk" $G || true
           rm -rf test
+          # ikona aplikacji (pizza z logo; admin z paskiem ADMIN)
+          cp -r icons/res/. android/app/src/main/res/
       - name: Zależności
         working-directory: aplikacje/${{ matrix.app }}
         run: flutter pub get
@@ -58,15 +60,16 @@ jobs:
       - name: Nazwa pliku
         run: |
           ls -la aplikacje/${{ matrix.app }}/build/app/outputs/flutter-apk/
-          cp aplikacje/${{ matrix.app }}/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk WloskaRobota-${{ matrix.app }}.apk
+          OUT=$([ "${{ matrix.app }}" = "klient" ] && echo "WloskaRobota" || echo "WloskaRobota-admin")
+          cp aplikacje/${{ matrix.app }}/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk $OUT.apk
           AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
-          $AAPT dump badging WloskaRobota-${{ matrix.app }}.apk | grep -E "package:|native-code|sdkVersion|targetSdk" || true
+          $AAPT dump badging $OUT.apk | grep -E "package:|native-code|sdkVersion|targetSdk" || true
           APKS=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
-          $APKS verify --print-certs WloskaRobota-${{ matrix.app }}.apk | head -3 || true
+          $APKS verify --print-certs $OUT.apk | head -3 || true
       - uses: actions/upload-artifact@v4
         with:
           name: WloskaRobota-${{ matrix.app }}-apk
-          path: WloskaRobota-${{ matrix.app }}.apk
+          path: WloskaRobota*.apk
 
   release:
     # po scaleniu do main: pliki APK trafiają do wydania, skąd można je pobrać na telefon
@@ -86,5 +89,6 @@ jobs:
           cd apk
           gh release view aplikacje-najnowsze --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create aplikacje-najnowsze --repo "$GITHUB_REPOSITORY" --title "Aplikacje Włoska Robota (najnowsze)" \
-              --notes "WloskaRobota-klient.apk = aplikacja dla klientów. WloskaRobota-admin.apk = aplikacja dla administracji i obsługi. Pobierz plik na telefon i zainstaluj (zezwól na instalację z tego źródła)."
-          gh release upload aplikacje-najnowsze --repo "$GITHUB_REPOSITORY" --clobber WloskaRobota-klient.apk WloskaRobota-admin.apk
+              --notes "WloskaRobota.apk = aplikacja dla klientów. WloskaRobota-admin.apk = aplikacja dla administracji i obsługi. Pobierz plik na telefon i zainstaluj (zezwól na instalację z tego źródła)."
+          gh release upload aplikacje-najnowsze --repo "$GITHUB_REPOSITORY" --clobber WloskaRobota.apk WloskaRobota-admin.apk
+          gh release delete-asset aplikacje-najnowsze WloskaRobota-klient.apk --repo "$GITHUB_REPOSITORY" -y || true
